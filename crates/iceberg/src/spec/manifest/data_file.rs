@@ -41,29 +41,35 @@ pub struct DataFile {
     ///
     /// Type of content stored by the data file: data, equality deletes,
     /// or position deletes (all v1 files are data files)
-    pub(crate) content: DataContentType,
+    #[doc(hidden)]
+    pub content: DataContentType,
     /// field id: 100
     ///
     /// Full URI for the file with FS scheme
-    pub(crate) file_path: String,
+    #[doc(hidden)]
+    pub file_path: String,
     /// field id: 101
     ///
     /// String file format name, `avro`, `orc`, `parquet`, or `puffin`
-    pub(crate) file_format: DataFileFormat,
+    #[doc(hidden)]
+    pub file_format: DataFileFormat,
     /// field id: 102
     ///
     /// Partition data tuple, schema based on the partition spec output using
     /// partition field ids for the struct field ids
     #[builder(default = "Struct::empty()")]
-    pub(crate) partition: Struct,
+    #[doc(hidden)]
+    pub partition: Struct,
     /// field id: 103
     ///
     /// Number of records in this file, or the cardinality of a deletion vector
-    pub(crate) record_count: u64,
+    #[doc(hidden)]
+    pub record_count: u64,
     /// field id: 104
     ///
     /// Total file size in bytes
-    pub(crate) file_size_in_bytes: u64,
+    #[doc(hidden)]
+    pub file_size_in_bytes: u64,
     /// field id: 108
     /// key field id: 117
     /// value field id: 118
@@ -72,7 +78,8 @@ pub struct DataFile {
     /// store the column. Does not include bytes necessary to read other
     /// columns, like footers. Leave null for row-oriented formats (Avro)
     #[builder(default)]
-    pub(crate) column_sizes: HashMap<i32, u64>,
+    #[doc(hidden)]
+    pub column_sizes: HashMap<i32, u64>,
     /// field id: 109
     /// key field id: 119
     /// value field id: 120
@@ -80,21 +87,24 @@ pub struct DataFile {
     /// Map from column id to number of values in the column (including null
     /// and NaN values)
     #[builder(default)]
-    pub(crate) value_counts: HashMap<i32, u64>,
+    #[doc(hidden)]
+    pub value_counts: HashMap<i32, u64>,
     /// field id: 110
     /// key field id: 121
     /// value field id: 122
     ///
     /// Map from column id to number of null values in the column
     #[builder(default)]
-    pub(crate) null_value_counts: HashMap<i32, u64>,
+    #[doc(hidden)]
+    pub null_value_counts: HashMap<i32, u64>,
     /// field id: 137
     /// key field id: 138
     /// value field id: 139
     ///
     /// Map from column id to number of NaN values in the column
     #[builder(default)]
-    pub(crate) nan_value_counts: HashMap<i32, u64>,
+    #[doc(hidden)]
+    pub nan_value_counts: HashMap<i32, u64>,
     /// field id: 125
     /// key field id: 126
     /// value field id: 127
@@ -107,7 +117,8 @@ pub struct DataFile {
     ///
     /// - [Binary single-value serialization](https://iceberg.apache.org/spec/#binary-single-value-serialization)
     #[builder(default)]
-    pub(crate) lower_bounds: HashMap<i32, Datum>,
+    #[doc(hidden)]
+    pub lower_bounds: HashMap<i32, Datum>,
     /// field id: 128
     /// key field id: 129
     /// value field id: 130
@@ -120,12 +131,14 @@ pub struct DataFile {
     ///
     /// - [Binary single-value serialization](https://iceberg.apache.org/spec/#binary-single-value-serialization)
     #[builder(default)]
-    pub(crate) upper_bounds: HashMap<i32, Datum>,
+    #[doc(hidden)]
+    pub upper_bounds: HashMap<i32, Datum>,
     /// field id: 131
     ///
     /// Implementation-specific key metadata for encryption
     #[builder(default)]
-    pub(crate) key_metadata: Option<Vec<u8>>,
+    #[doc(hidden)]
+    pub key_metadata: Option<Vec<u8>>,
     /// field id: 132
     /// element field id: 133
     ///
@@ -133,7 +146,8 @@ pub struct DataFile {
     /// in a Parquet file. Must be sorted ascending. Optional field that
     /// should be serialized as null when not present.
     #[builder(default)]
-    pub(crate) split_offsets: Option<Vec<i64>>,
+    #[doc(hidden)]
+    pub split_offsets: Option<Vec<i64>>,
     /// field id: 135
     /// element field id: 136
     ///
@@ -142,7 +156,8 @@ pub struct DataFile {
     /// otherwise. Fields with ids listed in this column must be present
     /// in the delete file
     #[builder(default)]
-    pub(crate) equality_ids: Option<Vec<i32>>,
+    #[doc(hidden)]
+    pub equality_ids: Option<Vec<i32>>,
     /// field id: 140
     ///
     /// ID representing sort order for this file.
@@ -154,24 +169,28 @@ pub struct DataFile {
     /// order id to null. Readers must ignore sort order id for position
     /// delete files.
     #[builder(default, setter(strip_option))]
-    pub(crate) sort_order_id: Option<i32>,
+    #[doc(hidden)]
+    pub sort_order_id: Option<i32>,
     /// field id: 142
     ///
     /// The _row_id for the first row in the data file.
     /// For more details, refer to <https://github.com/apache/iceberg/blob/main/format/spec.md#first-row-id-inheritance>
     #[builder(default)]
-    pub(crate) first_row_id: Option<i64>,
+    #[doc(hidden)]
+    pub first_row_id: Option<i64>,
     /// This field is not included in spec. It is just store in memory representation used
     /// in process.
     #[builder(default = "DEFAULT_PARTITION_SPEC_ID")]
-    pub(crate) partition_spec_id: i32,
+    #[doc(hidden)]
+    pub partition_spec_id: i32,
     /// field id: 143
     ///
     /// Fully qualified location (URI with FS scheme) of a data file that all deletes reference.
     /// Position delete metadata can use `referenced_data_file` when all deletes tracked by the
     /// entry are in a single data file. Setting the referenced file is required for deletion vectors.
     #[builder(default)]
-    pub(crate) referenced_data_file: Option<String>,
+    #[doc(hidden)]
+    pub referenced_data_file: Option<String>,
     /// field: 144
     ///
     /// The offset in the file where the content starts.
@@ -179,12 +198,14 @@ pub struct DataFile {
     /// for direct access to a deletion vector. For deletion vectors, these values are required and must
     /// exactly match the `offset` and `length` stored in the Puffin footer for the deletion vector blob.
     #[builder(default)]
-    pub(crate) content_offset: Option<i64>,
+    #[doc(hidden)]
+    pub content_offset: Option<i64>,
     /// field: 145
     ///
     /// The length of a referenced content stored in the file; required if `content_offset` is present
     #[builder(default)]
-    pub(crate) content_size_in_bytes: Option<i64>,
+    #[doc(hidden)]
+    pub content_size_in_bytes: Option<i64>,
 }
 
 fn promote_partition_value(
@@ -228,11 +249,8 @@ impl DataFile {
     /// # Errors
     /// Returns `DataInvalid` if the stored tuple and `current` have different lengths; the
     /// lengths should always match, since both come from the same spec.
-    pub(crate) fn promoted_partition(
-        &self,
-        current: &StructType,
-        written: &StructType,
-    ) -> Result<Struct> {
+    #[doc(hidden)]
+    pub fn promoted_partition(&self, current: &StructType, written: &StructType) -> Result<Struct> {
         if self.partition.fields().len() != current.fields().len() {
             return Err(invalid_data!(
                 "Partition tuple has {} values but the spec partition type has {} fields",

@@ -104,7 +104,8 @@ impl ManifestEntry {
     }
 
     /// Inherit data from manifest list, such as snapshot id, sequence number.
-    pub(crate) fn inherit_data(&mut self, snapshot_entry: &ManifestFile) {
+    #[doc(hidden)]
+    pub fn inherit_data(&mut self, snapshot_entry: &ManifestFile) {
         if self.snapshot_id.is_none() {
             self.snapshot_id = Some(snapshot_entry.added_snapshot_id);
         }
@@ -180,13 +181,16 @@ use super::DataFileFormat;
 /// Field ID of `manifest_entry.data_file`.
 pub(crate) const DATA_FILE_FIELD_ID: i32 = 2;
 /// Field ID of `manifest_entry.sequence_number`.
-pub(crate) const SEQUENCE_NUMBER_FIELD_ID: i32 = 3;
+#[doc(hidden)]
+pub const SEQUENCE_NUMBER_FIELD_ID: i32 = 3;
 /// Field ID of `manifest_entry.file_sequence_number`.
-pub(crate) const FILE_SEQUENCE_NUMBER_FIELD_ID: i32 = 4;
+#[doc(hidden)]
+pub const FILE_SEQUENCE_NUMBER_FIELD_ID: i32 = 4;
 /// Field ID of `data_file.partition`.
 pub(crate) const DATA_FILE_PARTITION_FIELD_ID: i32 = 102;
 /// Field ID of `data_file.content`.
-pub(crate) const DATA_FILE_CONTENT_FIELD_ID: i32 = 134;
+#[doc(hidden)]
+pub const DATA_FILE_CONTENT_FIELD_ID: i32 = 134;
 
 static STATUS: Lazy<NestedFieldRef> = {
     Lazy::new(|| {
@@ -554,7 +558,8 @@ fn data_file_fields_v3(partition_type: &StructType) -> Vec<NestedFieldRef> {
 /// [`ManifestEntry`] of any version fits them: earlier versions lack only
 /// optional fields, apart from the deprecated v1 `block_size_in_bytes`, which
 /// [`DataFile`] doesn't keep.
-pub(crate) fn manifest_entry_fields(partition_type: &StructType) -> Vec<NestedFieldRef> {
+#[doc(hidden)]
+pub fn manifest_entry_fields(partition_type: &StructType) -> Vec<NestedFieldRef> {
     vec![
         STATUS.clone(),
         SNAPSHOT_ID_V2.clone(),

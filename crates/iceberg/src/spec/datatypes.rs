@@ -805,7 +805,8 @@ impl NestedField {
     }
 
     /// Set the id of the field.
-    pub(crate) fn with_id(mut self, id: i32) -> Self {
+    #[doc(hidden)]
+    pub fn with_id(mut self, id: i32) -> Self {
         self.id = id;
         self
     }

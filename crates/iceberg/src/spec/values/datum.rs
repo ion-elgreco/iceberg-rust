@@ -377,7 +377,8 @@ impl From<Datum> for PrimitiveLiteral {
 
 impl Datum {
     /// Creates a `Datum` from a `PrimitiveType` and a `PrimitiveLiteral`
-    pub(crate) fn new(r#type: PrimitiveType, literal: PrimitiveLiteral) -> Self {
+    #[doc(hidden)]
+    pub fn new(r#type: PrimitiveType, literal: PrimitiveLiteral) -> Self {
         Datum { r#type, literal }
     }
 
@@ -1271,7 +1272,8 @@ impl Datum {
     /// # Errors
     /// Returns `DataInvalid` if a date is outside the range of the target timestamp
     /// type.
-    pub(crate) fn promote_to(&self, target: &PrimitiveType) -> Result<Option<Datum>> {
+    #[doc(hidden)]
+    pub fn promote_to(&self, target: &PrimitiveType) -> Result<Option<Datum>> {
         match (self.data_type(), target) {
             (PrimitiveType::Int, PrimitiveType::Long)
             | (PrimitiveType::Float, PrimitiveType::Double) => Ok(self

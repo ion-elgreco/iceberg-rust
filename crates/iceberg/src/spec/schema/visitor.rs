@@ -76,7 +76,8 @@ pub trait SchemaVisitor {
 }
 
 /// Visiting a type in post order.
-pub(crate) fn visit_type<V: SchemaVisitor>(r#type: &Type, visitor: &mut V) -> Result<V::T> {
+#[doc(hidden)]
+pub fn visit_type<V: SchemaVisitor>(r#type: &Type, visitor: &mut V) -> Result<V::T> {
     match r#type {
         Type::Primitive(p) => visitor.primitive(p),
         Type::List(list) => {
@@ -209,7 +210,8 @@ pub trait PartnerAccessor<P> {
 }
 
 /// Visiting a type in post order.
-pub(crate) fn visit_type_with_partner<P, V: SchemaWithPartnerVisitor<P>, A: PartnerAccessor<P>>(
+#[doc(hidden)]
+pub fn visit_type_with_partner<P, V: SchemaWithPartnerVisitor<P>, A: PartnerAccessor<P>>(
     r#type: &Type,
     partner: &P,
     visitor: &mut V,

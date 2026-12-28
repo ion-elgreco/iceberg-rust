@@ -28,14 +28,16 @@ use crate::{Error, ErrorKind, Result};
 /// Use within [`TableScan`] to prune the list of [`DataFile`]s
 /// that could potentially match the TableScan's filter.
 #[derive(Debug)]
-pub(crate) struct ExpressionEvaluator {
+#[doc(hidden)]
+pub struct ExpressionEvaluator {
     /// The provided partition filter.
     partition_filter: BoundPredicate,
 }
 
 impl ExpressionEvaluator {
     /// Creates a new [`ExpressionEvaluator`].
-    pub(crate) fn new(partition_filter: BoundPredicate) -> Self {
+    #[doc(hidden)]
+    pub fn new(partition_filter: BoundPredicate) -> Self {
         Self { partition_filter }
     }
 
@@ -43,7 +45,8 @@ impl ExpressionEvaluator {
     /// the provided [`DataFile`]'s partition [`Struct`]. Used by [`TableScan`]
     /// to see if this [`DataFile`] could possibly contain data that matches
     /// the scan's filter.
-    pub(crate) fn eval(&self, data_file: &DataFile) -> Result<bool> {
+    #[doc(hidden)]
+    pub fn eval(&self, data_file: &DataFile) -> Result<bool> {
         let mut visitor = ExpressionEvaluatorVisitor::new(data_file.partition());
 
         visit(&mut visitor, &self.partition_filter)
@@ -53,7 +56,8 @@ impl ExpressionEvaluator {
 /// Evaluates a [`BoundPredicate`] against one row of values, such as a
 /// [`DataFile`]'s partition [`Struct`].
 #[derive(Debug)]
-pub(crate) struct ExpressionEvaluatorVisitor<'a> {
+#[doc(hidden)]
+pub struct ExpressionEvaluatorVisitor<'a> {
     /// Laid out like the struct the predicate was bound to, because each reference's accessor
     /// reads its value by position.
     row: &'a Struct,
@@ -61,7 +65,8 @@ pub(crate) struct ExpressionEvaluatorVisitor<'a> {
 
 impl<'a> ExpressionEvaluatorVisitor<'a> {
     /// Creates a new [`ExpressionEvaluatorVisitor`].
-    pub(crate) fn new(row: &'a Struct) -> Self {
+    #[doc(hidden)]
+    pub fn new(row: &'a Struct) -> Self {
         Self { row }
     }
 }

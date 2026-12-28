@@ -441,7 +441,8 @@ define_from_err!(
 define_from_err!(std::io::Error, ErrorKind::Unexpected, "IO Operation failed");
 
 /// Converts a [`PoisonError`] from a poisoned lock into an [`Error`].
-pub(crate) fn lock_error<T>(e: PoisonError<T>) -> Error {
+#[doc(hidden)]
+pub fn lock_error<T>(e: PoisonError<T>) -> Error {
     Error::new(ErrorKind::Unexpected, format!("Lock poisoned: {e}"))
 }
 
@@ -514,6 +515,8 @@ macro_rules! ensure_data_valid {
 /// // Attaching a source error
 /// let n: i32 = s.parse().map_err(|e| invalid_data!("not an int: {s}").with_source(e))?;
 /// ```
+#[doc(hidden)]
+#[macro_export]
 macro_rules! invalid_data {
     // Bare literals stay in `format!` so inline captures like `{id}` still interpolate.
     ($fmt: literal $(, $($arg:tt)*)?) => {
@@ -525,7 +528,8 @@ macro_rules! invalid_data {
 }
 
 // Crate-internal macro: re-exported so other modules can `use crate::error::invalid_data;`.
-pub(crate) use invalid_data;
+#[doc(hidden)]
+pub use invalid_data;
 
 #[cfg(test)]
 mod tests {

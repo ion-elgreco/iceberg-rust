@@ -100,12 +100,14 @@ pub struct Snapshot {
     /// tracks manifest files with additional metadata.
     /// Currently we only support manifest list file, and manifest files are not supported.
     #[builder(setter(into))]
-    pub(crate) manifest_list: String,
+    #[doc(hidden)]
+    pub manifest_list: String,
     /// A string map that summarizes the snapshot changes, including operation.
     pub(crate) summary: Summary,
     /// ID of the table’s current schema when the snapshot was created.
     #[builder(setter(strip_option(fallback = schema_id_opt)), default = None)]
-    pub(crate) schema_id: Option<SchemaId>,
+    #[doc(hidden)]
+    pub schema_id: Option<SchemaId>,
     /// Encryption Key ID
     #[builder(default)]
     pub(crate) encryption_key_id: Option<String>,
@@ -178,8 +180,9 @@ impl Snapshot {
     }
 
     /// Get parent snapshot.
+    #[doc(hidden)]
     #[cfg(test)]
-    pub(crate) fn parent_snapshot(&self, table_metadata: &TableMetadata) -> Option<SnapshotRef> {
+    pub fn parent_snapshot(&self, table_metadata: &TableMetadata) -> Option<SnapshotRef> {
         match self.parent_snapshot_id {
             Some(id) => table_metadata.snapshot_by_id(id).cloned(),
             None => None,

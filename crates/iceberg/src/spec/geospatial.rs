@@ -24,7 +24,8 @@ use serde::{Deserialize, Serialize};
 use super::PrimitiveType;
 use crate::error::{Result, invalid_data};
 
-pub(crate) const DEFAULT_GEOSPATIAL_CRS: &str = "OGC:CRS84";
+#[doc(hidden)]
+pub const DEFAULT_GEOSPATIAL_CRS: &str = "OGC:CRS84";
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
 struct Crs(String);

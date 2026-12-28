@@ -128,7 +128,8 @@ impl PrimitiveLiteral {
     /// `date` -> `timestamp` / `timestamp_ns` (an `int` literal may or may not be a
     /// date). Use [`Datum::promote_to`](crate::spec::Datum::promote_to), which
     /// matches on the source type as well and adds that promotion.
-    pub(crate) fn promote_to(&self, target: &PrimitiveType) -> Option<PrimitiveLiteral> {
+    #[doc(hidden)]
+    pub fn promote_to(&self, target: &PrimitiveType) -> Option<PrimitiveLiteral> {
         match (self, target) {
             (PrimitiveLiteral::Int(_), PrimitiveType::Long)
             | (PrimitiveLiteral::Float(_), PrimitiveType::Double) => self.widen(),

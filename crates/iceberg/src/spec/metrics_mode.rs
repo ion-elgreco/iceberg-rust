@@ -30,7 +30,8 @@ use crate::{Error, Result};
 
 /// How much column metrics a data file records for a column, like Java's `MetricsModes`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum MetricsMode {
+#[doc(hidden)]
+pub enum MetricsMode {
     /// Record nothing: no column size, value count, null count, NaN count or bounds.
     None,
     /// Record the column size and the value, null and NaN counts, but no bounds.
@@ -123,19 +124,22 @@ pub(super) fn parse_metrics_mode_config(
 
 impl MetricsMode {
     /// Whether the column's size and value, null and NaN counts are recorded.
-    pub(crate) fn has_counts(self) -> bool {
+    #[doc(hidden)]
+    pub fn has_counts(self) -> bool {
         self != Self::None
     }
 
     /// Whether the column's lower and upper bounds are recorded.
-    pub(crate) fn has_bounds(self) -> bool {
+    #[doc(hidden)]
+    pub fn has_bounds(self) -> bool {
         matches!(self, Self::Truncate(_) | Self::Full)
     }
 }
 
 /// The metrics mode of every column of a written file.
 #[derive(Clone, Debug)]
-pub(crate) struct MetricsModes {
+#[doc(hidden)]
+pub struct MetricsModes {
     default_mode: MetricsMode,
     column_modes: HashMap<i32, MetricsMode>,
 }
@@ -153,7 +157,8 @@ impl Default for MetricsModes {
 impl MetricsModes {
     /// Like Java's `MetricsConfig.forPositionDelete`: full metrics for the `file_path` and
     /// `pos` columns and none for every other column, such as the optional `row`.
-    pub(crate) fn for_position_delete() -> Self {
+    #[doc(hidden)]
+    pub fn for_position_delete() -> Self {
         Self {
             default_mode: MetricsMode::None,
             column_modes: HashMap::from([
@@ -164,7 +169,8 @@ impl MetricsModes {
     }
 
     /// Resolves the configured column names against the schema.
-    pub(crate) fn new(table_props: &TableProperties<'_>, schema: &Schema) -> Result<Self> {
+    #[doc(hidden)]
+    pub fn new(table_props: &TableProperties<'_>, schema: &Schema) -> Result<Self> {
         Ok(Self::from_config(table_props.metrics_modes()?, schema))
     }
 
@@ -181,7 +187,8 @@ impl MetricsModes {
     }
 
     /// The mode of the column with the given field id.
-    pub(crate) fn mode(&self, field_id: i32) -> MetricsMode {
+    #[doc(hidden)]
+    pub fn mode(&self, field_id: i32) -> MetricsMode {
         self.column_modes
             .get(&field_id)
             .copied()

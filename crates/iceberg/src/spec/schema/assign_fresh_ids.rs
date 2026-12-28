@@ -32,11 +32,8 @@ use crate::error::invalid_data;
 ///
 /// The returned `schema_id` is carried over unchanged and is not authoritative; it is arbitrated by
 /// [`TableMetadataBuilder::add_schema`](crate::spec::TableMetadataBuilder::add_schema).
-pub(crate) fn assign_fresh_ids(
-    schema: Schema,
-    base: &Schema,
-    last_column_id: i32,
-) -> Result<Schema> {
+#[doc(hidden)]
+pub fn assign_fresh_ids(schema: Schema, base: &Schema, last_column_id: i32) -> Result<Schema> {
     if last_column_id < base.highest_field_id() {
         return Err(invalid_data!(
             "last_column_id ({last_column_id}) is below base.highest_field_id() ({}); pass table_metadata.last_column_id()",

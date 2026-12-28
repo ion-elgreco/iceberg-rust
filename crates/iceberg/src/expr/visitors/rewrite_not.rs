@@ -31,6 +31,7 @@ pub struct RewriteNotVisitor;
 
 impl RewriteNotVisitor {
     /// Creates a new `RewriteNotVisitor`
+    #[allow(clippy::new_without_default)]
     pub fn new() -> Self {
         Self
     }

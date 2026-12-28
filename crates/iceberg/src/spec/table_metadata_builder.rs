@@ -32,7 +32,8 @@ use crate::error::{CommitErrorKind, Error, ErrorKind, Result, invalid_data};
 use crate::spec::{EncryptedKey, INITIAL_ROW_ID, MAX_NEXT_ROW_ID, MIN_FORMAT_VERSION_ROW_LINEAGE};
 use crate::{TableCreation, TableUpdate};
 
-pub(crate) const FIRST_FIELD_ID: i32 = 1;
+#[doc(hidden)]
+pub const FIRST_FIELD_ID: i32 = 1;
 
 /// Manipulating table metadata.
 ///
@@ -219,7 +220,8 @@ impl TableMetadataBuilder {
     /// - `schema` takes the name of a partition field in one of the table's specs without being
     ///   that field's source column.
     /// - `properties` contains a reserved property.
-    pub(crate) fn build_replacement(
+    #[doc(hidden)]
+    pub fn build_replacement(
         self,
         schema: Schema,
         spec: impl Into<UnboundPartitionSpec>,

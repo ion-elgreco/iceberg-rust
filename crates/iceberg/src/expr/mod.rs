@@ -20,9 +20,11 @@
 mod term;
 use serde::{Deserialize, Serialize};
 pub use term::*;
-pub(crate) mod accessor;
+#[doc(hidden)]
+pub mod accessor;
 mod predicate;
-pub(crate) mod visitors;
+#[doc(hidden)]
+pub mod visitors;
 use std::fmt::{Display, Formatter};
 
 pub use predicate::*;

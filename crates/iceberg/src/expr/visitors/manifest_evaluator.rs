@@ -25,14 +25,16 @@ use crate::{Error, ErrorKind, Result};
 
 /// Builder for [`ManifestEvaluator`] with optional NOT rewriting capability.
 #[derive(Debug)]
-pub(crate) struct ManifestEvaluatorBuilder {
+#[doc(hidden)]
+pub struct ManifestEvaluatorBuilder {
     partition_filter: BoundPredicate,
     rewrite_not: bool,
 }
 
 impl ManifestEvaluatorBuilder {
     /// Creates a new `ManifestEvaluatorBuilder` with the given partition filter.
-    pub(crate) fn new(partition_filter: BoundPredicate) -> Self {
+    #[doc(hidden)]
+    pub fn new(partition_filter: BoundPredicate) -> Self {
         Self {
             partition_filter,
             rewrite_not: false,
@@ -49,7 +51,8 @@ impl ManifestEvaluatorBuilder {
     }
 
     /// Builds the `ManifestEvaluator` with the configured options.
-    pub(crate) fn build(self) -> ManifestEvaluator {
+    #[doc(hidden)]
+    pub fn build(self) -> ManifestEvaluator {
         let partition_filter = if self.rewrite_not {
             self.partition_filter.rewrite_not()
         } else {
@@ -66,13 +69,15 @@ impl ManifestEvaluatorBuilder {
 /// Used by [`TableScan`] to prune the list of [`ManifestFile`]s
 /// in which data might be found that matches the TableScan's filter.
 #[derive(Debug)]
-pub(crate) struct ManifestEvaluator {
+#[doc(hidden)]
+pub struct ManifestEvaluator {
     partition_filter: BoundPredicate,
 }
 
 impl ManifestEvaluator {
     /// Creates a new `ManifestEvaluatorBuilder` for building a `ManifestEvaluator`.
-    pub(crate) fn builder(partition_filter: BoundPredicate) -> ManifestEvaluatorBuilder {
+    #[doc(hidden)]
+    pub fn builder(partition_filter: BoundPredicate) -> ManifestEvaluatorBuilder {
         ManifestEvaluatorBuilder::new(partition_filter)
     }
 
@@ -80,7 +85,8 @@ impl ManifestEvaluator {
     /// provided [`ManifestFile`]'s partitions. Used by [`TableScan`] to
     /// see if this `ManifestFile` could possibly contain data that matches
     /// the scan's filter.
-    pub(crate) fn eval(&self, manifest_file: &ManifestFile) -> Result<bool> {
+    #[doc(hidden)]
+    pub fn eval(&self, manifest_file: &ManifestFile) -> Result<bool> {
         match &manifest_file.partitions {
             Some(p) if !p.is_empty() => {
                 let mut evaluator = ManifestFilterVisitor::new(p);

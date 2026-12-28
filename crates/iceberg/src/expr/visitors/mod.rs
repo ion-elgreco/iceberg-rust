@@ -20,17 +20,17 @@ use fnv::FnvHashSet;
 use crate::spec::{Datum, PrimitiveType};
 
 pub(crate) mod bloom_filter_evaluator;
-pub(crate) mod bound_predicate_visitor;
-pub(crate) mod expression_evaluator;
-pub(crate) mod inclusive_metrics_evaluator;
-pub(crate) mod inclusive_projection;
-pub(crate) mod manifest_evaluator;
+pub mod bound_predicate_visitor;
+pub mod expression_evaluator;
+pub mod inclusive_metrics_evaluator;
+pub mod inclusive_projection;
+pub mod manifest_evaluator;
 pub(crate) mod page_index_evaluator;
-pub(crate) mod predicate_visitor;
-pub(crate) mod rewrite_not;
+pub mod predicate_visitor;
+pub mod rewrite_not;
 pub(crate) mod row_group_metrics_evaluator;
-pub(crate) mod strict_metrics_evaluator;
-pub(crate) mod strict_projection;
+pub mod strict_metrics_evaluator;
+pub mod strict_projection;
 
 fn scalar_bound(bound: Option<&Datum>) -> Option<&Datum> {
     // Geospatial bounds encode bounding-box coordinates, not ordered column values.
@@ -47,7 +47,8 @@ fn scalar_bound(bound: Option<&Datum>) -> Option<&Datum> {
 ///
 /// Returns false when there are no bounds, or when a literal does not compare
 /// with a bound. Incomparable values must not be pruned.
-pub(crate) fn all_literals_outside_bounds(
+#[doc(hidden)]
+pub fn all_literals_outside_bounds(
     lower: Option<&Datum>,
     upper: Option<&Datum>,
     literals: &FnvHashSet<Datum>,
@@ -69,7 +70,8 @@ pub(crate) fn all_literals_outside_bounds(
 /// either bound is NaN. Dropping only the NaN side is a deliberate
 /// divergence: `total_cmp` treats NaN as the maximum, so the remaining
 /// finite bound is still a valid prune.
-pub(crate) fn finite_bound(bound: Option<&Datum>) -> Option<&Datum> {
+#[doc(hidden)]
+pub fn finite_bound(bound: Option<&Datum>) -> Option<&Datum> {
     bound.filter(|datum| !datum.is_nan())
 }
 

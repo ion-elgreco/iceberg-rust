@@ -257,12 +257,14 @@ impl Literal {
     }
 
     /// Creates a timestamp from unix epoch in nanoseconds.
-    pub(crate) fn timestamp_nano(value: i64) -> Self {
+    #[doc(hidden)]
+    pub fn timestamp_nano(value: i64) -> Self {
         Self::Primitive(PrimitiveLiteral::Long(value))
     }
 
     /// Creates a timestamp with timezone from unix epoch in nanoseconds.
-    pub(crate) fn timestamptz_nano(value: i64) -> Self {
+    #[doc(hidden)]
+    pub fn timestamptz_nano(value: i64) -> Self {
         Self::Primitive(PrimitiveLiteral::Long(value))
     }
 

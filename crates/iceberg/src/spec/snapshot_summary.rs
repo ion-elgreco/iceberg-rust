@@ -332,7 +332,8 @@ where T: PartialOrd + Default + ToString {
     }
 }
 
-pub(crate) fn set_iceberg_version(properties: &mut HashMap<String, String>) {
+#[doc(hidden)]
+pub fn set_iceberg_version(properties: &mut HashMap<String, String>) {
     let version = env!("CARGO_PKG_VERSION");
     properties.insert(
         ICEBERG_VERSION_PROP.to_string(),
@@ -340,7 +341,8 @@ pub(crate) fn set_iceberg_version(properties: &mut HashMap<String, String>) {
     );
 }
 
-pub(crate) fn update_snapshot_summaries(
+#[doc(hidden)]
+pub fn update_snapshot_summaries(
     summary: Summary,
     previous_summary: Option<&Summary>,
     truncate_full_table: bool,

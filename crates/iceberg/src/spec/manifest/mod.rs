@@ -51,14 +51,17 @@ static WARNED_REPEATED_DEFINITIONS: AtomicBool = AtomicBool::new(false);
 /// A manifest contains metadata and a list of entries.
 #[derive(Debug, PartialEq, Eq, Clone)]
 pub struct Manifest {
-    metadata: ManifestMetadata,
-    entries: Vec<ManifestEntryRef>,
+    #[doc(hidden)]
+    pub metadata: ManifestMetadata,
+    #[doc(hidden)]
+    pub entries: Vec<ManifestEntryRef>,
 }
 
 impl Manifest {
     /// Parse manifest metadata and entries from bytes of avro file. `location`
     /// names the manifest in warnings.
-    pub(crate) fn try_from_avro_bytes(
+    #[doc(hidden)]
+    pub fn try_from_avro_bytes(
         bs: &[u8],
         location: Option<&str>,
     ) -> Result<(ManifestMetadata, Vec<ManifestEntry>)> {

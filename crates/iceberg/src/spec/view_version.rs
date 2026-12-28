@@ -168,7 +168,7 @@ impl ViewVersion {
 
 /// A list of view representations.
 #[derive(Debug, PartialEq, Eq, Clone, Serialize, Deserialize)]
-pub struct ViewRepresentations(pub(crate) Vec<ViewRepresentation>);
+pub struct ViewRepresentations(#[doc(hidden)] pub Vec<ViewRepresentation>);
 
 impl ViewRepresentations {
     #[inline]

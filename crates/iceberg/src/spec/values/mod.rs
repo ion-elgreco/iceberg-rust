@@ -18,7 +18,8 @@
 //! This module contains Iceberg value types
 
 pub(crate) mod datum;
-pub(crate) mod decimal_utils;
+#[doc(hidden)]
+pub mod decimal_utils;
 mod literal;
 mod map;
 mod primitive;
@@ -35,5 +36,6 @@ pub use decimal_utils::Decimal;
 pub use literal::Literal;
 pub use map::Map;
 pub use primitive::PrimitiveLiteral;
-pub(crate) use serde::_serde::RawLiteral;
+#[doc(hidden)]
+pub use serde::_serde::RawLiteral;
 pub use struct_value::Struct;

@@ -55,7 +55,7 @@ use serde::{Deserialize, forward_to_deserialize_any};
 
 /// Deserializes the wrapped type through [`ResolvingDeserializer`], for use
 /// with `Reader::into_deser_iter`.
-pub(crate) struct Resolved<T>(pub T);
+pub struct Resolved<T>(pub T);
 
 impl<'de, T: Deserialize<'de>> Deserialize<'de> for Resolved<T> {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {

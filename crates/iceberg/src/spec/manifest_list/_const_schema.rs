@@ -25,11 +25,14 @@ use crate::avro::schema_to_avro_schema;
 use crate::spec::{ListType, NestedField, NestedFieldRef, PrimitiveType, Schema, StructType, Type};
 
 /// Field ID of `manifest_file.sequence_number`.
-pub(crate) const MANIFEST_SEQUENCE_NUMBER_FIELD_ID: i32 = 515;
+#[doc(hidden)]
+pub const MANIFEST_SEQUENCE_NUMBER_FIELD_ID: i32 = 515;
 /// Field ID of `manifest_file.min_sequence_number`.
-pub(crate) const MIN_SEQUENCE_NUMBER_FIELD_ID: i32 = 516;
+#[doc(hidden)]
+pub const MIN_SEQUENCE_NUMBER_FIELD_ID: i32 = 516;
 /// Field ID of `manifest_file.content`.
-pub(crate) const MANIFEST_CONTENT_FIELD_ID: i32 = 517;
+#[doc(hidden)]
+pub const MANIFEST_CONTENT_FIELD_ID: i32 = 517;
 
 static MANIFEST_PATH: Lazy<NestedFieldRef> = {
     Lazy::new(|| {
@@ -328,7 +331,8 @@ static V3_SCHEMA: Lazy<Schema> = {
 /// Fields of the `manifest_file` struct in the latest format version, with the
 /// file and row counts optional as in v1, so a manifest list of any version
 /// fits them.
-pub(crate) fn manifest_file_fields() -> Vec<NestedFieldRef> {
+#[doc(hidden)]
+pub fn manifest_file_fields() -> Vec<NestedFieldRef> {
     let optional = |field: &NestedFieldRef| {
         Arc::new(NestedField {
             required: false,

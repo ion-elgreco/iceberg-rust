@@ -44,7 +44,7 @@ const SCHEMA_KEY: &str = "avro.schema";
 /// is defined once and referenced by name afterwards. Returns the rewritten
 /// file and the full names of the repeated types, or `None` if a repeated
 /// definition differs from the first one, which leaves the file ambiguous.
-pub(crate) fn define_named_types_once(bs: &[u8]) -> Result<Option<(Vec<u8>, Vec<String>)>> {
+pub fn define_named_types_once(bs: &[u8]) -> Result<Option<(Vec<u8>, Vec<String>)>> {
     rewrite_schema(bs, reference_repeated_definitions)
 }
 
@@ -97,7 +97,7 @@ fn rewrite_schema<T>(
 /// to a named type repeats its definition, as iceberg-rust wrote manifests with
 /// `apache-avro` 0.21.
 #[cfg(test)]
-pub(crate) fn define_named_types_repeatedly(bs: &[u8]) -> Vec<u8> {
+pub fn define_named_types_repeatedly(bs: &[u8]) -> Vec<u8> {
     fn inline_references(schema: &mut JsonValue, defined: &mut HashMap<String, JsonValue>) {
         match schema {
             JsonValue::String(name) => {

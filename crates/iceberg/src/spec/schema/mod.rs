@@ -111,7 +111,8 @@ impl SchemaBuilder {
     /// Reassignment starts from the field-id specified in `start_from` (inclusive).
     ///
     /// All specified aliases and identifier fields will be updated to the new field-ids.
-    pub(crate) fn with_reassigned_field_ids(mut self, start_from: i32) -> Self {
+    #[doc(hidden)]
+    pub fn with_reassigned_field_ids(mut self, start_from: i32) -> Self {
         self.reassign_field_ids_from = Some(start_from);
         self
     }

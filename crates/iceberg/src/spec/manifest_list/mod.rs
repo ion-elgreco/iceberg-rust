@@ -31,7 +31,8 @@ pub use reader::*;
 pub use serde_bytes::ByteBuf;
 pub use writer::*;
 
-pub(crate) use self::_const_schema::{
+#[doc(hidden)]
+pub use self::_const_schema::{
     MANIFEST_CONTENT_FIELD_ID, MANIFEST_SEQUENCE_NUMBER_FIELD_ID, MIN_SEQUENCE_NUMBER_FIELD_ID,
     manifest_file_fields,
 };
@@ -58,7 +59,8 @@ pub const UNASSIGNED_SEQUENCE_NUMBER: i64 = -1;
 #[derive(Debug, Clone, PartialEq)]
 pub struct ManifestList {
     /// Entries in a manifest list.
-    entries: Vec<ManifestFile>,
+    #[doc(hidden)]
+    pub entries: Vec<ManifestFile>,
 }
 
 impl ManifestList {

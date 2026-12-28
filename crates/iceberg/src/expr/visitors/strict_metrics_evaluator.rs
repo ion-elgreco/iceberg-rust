@@ -38,7 +38,8 @@ const ROWS_MIGHT_NOT_MATCH: Result<bool> = Ok(false);
 /// Files are passed to `eval(DataFile)`, which returns true if all rows in the file
 /// must contain matching rows and false if the file may contain rows that do not match.
 #[allow(dead_code)]
-pub(crate) struct StrictMetricsEvaluator<'a> {
+#[doc(hidden)]
+pub struct StrictMetricsEvaluator<'a> {
     data_file: &'a DataFile,
 }
 
@@ -53,7 +54,8 @@ impl<'a> StrictMetricsEvaluator<'a> {
     /// see if this `DataFile` contains data that could match
     /// the scan's filter.
     #[allow(dead_code)]
-    pub(crate) fn eval(filter: &'a BoundPredicate, data_file: &'a DataFile) -> Result<bool> {
+    #[doc(hidden)]
+    pub fn eval(filter: &'a BoundPredicate, data_file: &'a DataFile) -> Result<bool> {
         if data_file.record_count == 0 {
             return ROWS_MUST_MATCH;
         }

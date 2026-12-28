@@ -32,7 +32,8 @@ pub struct StructAccessor {
 pub(crate) type StructAccessorRef = Arc<StructAccessor>;
 
 impl StructAccessor {
-    pub(crate) fn new(position: usize, r#type: PrimitiveType) -> Self {
+    #[doc(hidden)]
+    pub fn new(position: usize, r#type: PrimitiveType) -> Self {
         StructAccessor {
             position,
             r#type,
@@ -48,7 +49,8 @@ impl StructAccessor {
         }
     }
 
-    pub(crate) fn position(&self) -> usize {
+    #[doc(hidden)]
+    pub fn position(&self) -> usize {
         self.position
     }
 
@@ -56,7 +58,8 @@ impl StructAccessor {
         &self.r#type
     }
 
-    pub(crate) fn get<'a>(&'a self, container: &'a Struct) -> Result<Option<Datum>> {
+    #[doc(hidden)]
+    pub fn get<'a>(&'a self, container: &'a Struct) -> Result<Option<Datum>> {
         match &self.inner {
             None => match &container[self.position] {
                 None => Ok(None),

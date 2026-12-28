@@ -19,14 +19,14 @@
 mod deserializer;
 mod named_types;
 mod schema;
-pub(crate) use deserializer::Resolved;
-pub(crate) use named_types::define_named_types_once;
+pub use deserializer::Resolved;
+pub use named_types::define_named_types_once;
 #[cfg(test)]
-pub(crate) use named_types::define_named_types_repeatedly;
-pub(crate) use schema::*;
+pub use named_types::define_named_types_repeatedly;
+pub use schema::*;
 
 /// Creates an Avro writer with deflate compression.
-pub(crate) fn new_writer<W: std::io::Write>(
+pub fn new_writer<W: std::io::Write>(
     schema: &apache_avro::Schema,
     writer: W,
 ) -> apache_avro::AvroResult<apache_avro::Writer<'_, W>> {
@@ -38,7 +38,7 @@ pub(crate) fn new_writer<W: std::io::Write>(
 }
 
 #[cfg(test)]
-pub(crate) fn assert_deflate_codec(bytes: &[u8]) {
+pub fn assert_deflate_codec(bytes: &[u8]) {
     use apache_avro::Schema;
     use apache_avro::reader::datum::GenericDatumReader;
     use apache_avro::schema::MapSchema;

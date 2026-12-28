@@ -149,7 +149,8 @@ pub trait BoundPredicateVisitor {
 
 /// Visits a [`BoundPredicate`] with the provided visitor,
 /// in post-order
-pub(crate) fn visit<V: BoundPredicateVisitor>(
+#[doc(hidden)]
+pub fn visit<V: BoundPredicateVisitor>(
     visitor: &mut V,
     predicate: &BoundPredicate,
 ) -> Result<V::T> {

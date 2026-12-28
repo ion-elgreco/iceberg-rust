@@ -46,7 +46,8 @@ pub use geospatial::{GeographyType, GeometryType};
 pub use manifest::*;
 pub use manifest_list::*;
 pub use metrics_mode::MetricsModeConfig;
-pub(crate) use metrics_mode::MetricsModes;
+#[doc(hidden)]
+pub use metrics_mode::MetricsModes;
 pub use name_mapping::*;
 pub use partition::*;
 pub use schema::*;
@@ -55,11 +56,13 @@ pub use snapshot_summary::*;
 pub use sort::*;
 pub use statistic_file::*;
 pub use table_metadata::*;
-pub(crate) use table_metadata_builder::FIRST_FIELD_ID;
+#[doc(hidden)]
+pub use table_metadata_builder::FIRST_FIELD_ID;
 pub use table_metadata_io::TableMetadataIo;
 pub use table_properties::*;
 pub use transform::*;
-pub(crate) use values::decimal_utils;
+#[doc(hidden)]
+pub use values::decimal_utils;
 pub use values::*;
 pub use view_metadata::*;
 pub use view_version::*;

@@ -721,15 +721,18 @@ pub enum BoundPredicate {
 }
 
 impl BoundPredicate {
-    pub(crate) fn and(self, other: BoundPredicate) -> BoundPredicate {
+    #[doc(hidden)]
+    pub fn and(self, other: BoundPredicate) -> BoundPredicate {
         BoundPredicate::And(LogicalExpression::new([Box::new(self), Box::new(other)]))
     }
 
-    pub(crate) fn or(self, other: BoundPredicate) -> BoundPredicate {
+    #[doc(hidden)]
+    pub fn or(self, other: BoundPredicate) -> BoundPredicate {
         BoundPredicate::Or(LogicalExpression::new([Box::new(self), Box::new(other)]))
     }
 
-    pub(crate) fn negate(self) -> BoundPredicate {
+    #[doc(hidden)]
+    pub fn negate(self) -> BoundPredicate {
         match self {
             BoundPredicate::AlwaysTrue => BoundPredicate::AlwaysFalse,
             BoundPredicate::AlwaysFalse => BoundPredicate::AlwaysTrue,

@@ -146,7 +146,8 @@ impl fmt::Display for CompressionCodec {
 }
 
 impl CompressionCodec {
-    pub(crate) fn decompress(&self, bytes: Vec<u8>) -> Result<Vec<u8>> {
+    #[doc(hidden)]
+    pub fn decompress(&self, bytes: Vec<u8>) -> Result<Vec<u8>> {
         match self {
             CompressionCodec::None => Ok(bytes),
             CompressionCodec::Lz4 => Err(Error::new(
@@ -179,7 +180,8 @@ impl CompressionCodec {
         }
     }
 
-    pub(crate) fn compress(&self, bytes: Vec<u8>) -> Result<Vec<u8>> {
+    #[doc(hidden)]
+    pub fn compress(&self, bytes: Vec<u8>) -> Result<Vec<u8>> {
         match self {
             CompressionCodec::None => Ok(bytes),
             CompressionCodec::Lz4 => Err(Error::new(
@@ -219,7 +221,8 @@ impl CompressionCodec {
         }
     }
 
-    pub(crate) fn is_none(&self) -> bool {
+    #[doc(hidden)]
+    pub fn is_none(&self) -> bool {
         matches!(self, CompressionCodec::None)
     }
 

@@ -29,7 +29,8 @@ const IN_PREDICATE_LIMIT: usize = 200;
 const ROWS_MIGHT_MATCH: crate::Result<bool> = Ok(true);
 const ROWS_CANNOT_MATCH: crate::Result<bool> = Ok(false);
 
-pub(crate) struct InclusiveMetricsEvaluator<'a> {
+#[doc(hidden)]
+pub struct InclusiveMetricsEvaluator<'a> {
     data_file: &'a DataFile,
 }
 
@@ -42,7 +43,8 @@ impl<'a> InclusiveMetricsEvaluator<'a> {
     /// provided [`DataFile`]'s metrics. Used by [`TableScan`] to
     /// see if this `DataFile` contains data that could match
     /// the scan's filter.
-    pub(crate) fn eval(
+    #[doc(hidden)]
+    pub fn eval(
         filter: &'a BoundPredicate,
         data_file: &'a DataFile,
         include_empty_files: bool,
