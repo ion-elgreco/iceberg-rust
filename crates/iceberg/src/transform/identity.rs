@@ -14,15 +14,11 @@
 // KIND, either express or implied.  See the License for the
 // specific language governing permissions and limitations
 // under the License.
-
 use arrow_array::ArrayRef;
 
 use super::TransformFunction;
 use crate::Result;
-
-/// Return identity array.
-#[derive(Debug)]
-pub struct Identity {}
+use crate::transform::{Identity, LiteralTransform};
 
 impl TransformFunction for Identity {
     fn transform(&self, input: ArrayRef) -> Result<ArrayRef> {
@@ -30,7 +26,7 @@ impl TransformFunction for Identity {
     }
 
     fn transform_literal(&self, input: &crate::spec::Datum) -> Result<Option<crate::spec::Datum>> {
-        Ok(Some(input.clone()))
+        LiteralTransform::transform_literal(self, input)
     }
 }
 

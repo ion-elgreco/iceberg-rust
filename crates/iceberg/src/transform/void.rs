@@ -14,22 +14,19 @@
 // KIND, either express or implied.  See the License for the
 // specific language governing permissions and limitations
 // under the License.
-
 use arrow_array::{ArrayRef, new_null_array};
 
 use super::TransformFunction;
 use crate::Result;
-
-#[derive(Debug)]
-pub struct Void {}
+use crate::transform::{LiteralTransform, Void};
 
 impl TransformFunction for Void {
     fn transform(&self, input: ArrayRef) -> Result<ArrayRef> {
         Ok(new_null_array(input.data_type(), input.len()))
     }
 
-    fn transform_literal(&self, _input: &crate::spec::Datum) -> Result<Option<crate::spec::Datum>> {
-        Ok(None)
+    fn transform_literal(&self, input: &crate::spec::Datum) -> Result<Option<crate::spec::Datum>> {
+        LiteralTransform::transform_literal(self, input)
     }
 }
 

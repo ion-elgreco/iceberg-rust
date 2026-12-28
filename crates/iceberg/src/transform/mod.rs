@@ -26,9 +26,12 @@ use crate::{Error, ErrorKind, Result};
 
 mod bucket;
 mod identity;
+mod literal;
 mod temporal;
 mod truncate;
 mod void;
+
+pub use literal::*;
 
 /// TransformFunction is a trait that defines the interface for all transform functions.
 pub trait TransformFunction: Send + Sync + Debug {
@@ -56,14 +59,14 @@ pub type BoxedTransformFunction = Box<dyn TransformFunction>;
 /// create_transform_function creates a boxed trait object of TransformFunction from a Transform.
 pub fn create_transform_function(transform: &Transform) -> Result<BoxedTransformFunction> {
     match transform {
-        Transform::Identity => Ok(Box::new(identity::Identity {})),
-        Transform::Void => Ok(Box::new(void::Void {})),
-        Transform::Year => Ok(Box::new(temporal::Year {})),
-        Transform::Month => Ok(Box::new(temporal::Month {})),
-        Transform::Day => Ok(Box::new(temporal::Day {})),
-        Transform::Hour => Ok(Box::new(temporal::Hour {})),
-        Transform::Bucket(mod_n) => Ok(Box::new(bucket::Bucket::new(*mod_n))),
-        Transform::Truncate(width) => Ok(Box::new(truncate::Truncate::new(*width))),
+        Transform::Identity => Ok(Box::new(Identity {})),
+        Transform::Void => Ok(Box::new(Void {})),
+        Transform::Year => Ok(Box::new(Year {})),
+        Transform::Month => Ok(Box::new(Month {})),
+        Transform::Day => Ok(Box::new(Day {})),
+        Transform::Hour => Ok(Box::new(Hour {})),
+        Transform::Bucket(mod_n) => Ok(Box::new(Bucket::new(*mod_n))),
+        Transform::Truncate(width) => Ok(Box::new(Truncate::new(*width))),
         Transform::Unknown => Err(Error::new(
             ErrorKind::FeatureUnsupported,
             "Transform Unknown is not implemented",

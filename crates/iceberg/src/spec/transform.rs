@@ -35,7 +35,7 @@ use crate::expr::{
 };
 use crate::spec::Literal;
 use crate::spec::datatypes::{PrimitiveType, Type};
-use crate::transform::{BoxedTransformFunction, create_transform_function};
+use crate::transform::{BoxedLiteralTransform, create_literal_transform};
 
 /// The year the Unix epoch falls in, which every temporal ordinal counts from.
 const UNIX_EPOCH_YEAR: i32 = 1970;
@@ -458,7 +458,7 @@ impl Transform {
         name: &str,
         predicate: &BoundPredicate,
     ) -> Result<Option<Predicate>> {
-        let func = create_transform_function(self)?;
+        let func = create_literal_transform(self)?;
 
         match self {
             Transform::Identity => match predicate {
@@ -585,7 +585,7 @@ impl Transform {
     /// value should match `bucket(10, 37) as bs`, and we project `a = 10` to
     /// `bs = bucket(10, 37)`
     pub fn project(&self, name: &str, predicate: &BoundPredicate) -> Result<Option<Predicate>> {
-        let func = create_transform_function(self)?;
+        let func = create_literal_transform(self)?;
 
         match self {
             Transform::Identity => match predicate {
@@ -663,7 +663,7 @@ impl Transform {
         name: &str,
         op: PredicateOperator,
         expr: &BinaryExpression<BoundReference>,
-        func: &BoxedTransformFunction,
+        func: &BoxedLiteralTransform,
     ) -> Result<Option<Predicate>> {
         if expr.op() != op || !self.can_transform(expr.literal()) {
             return Ok(None);
@@ -688,7 +688,7 @@ impl Transform {
         &self,
         name: &str,
         expr: &BinaryExpression<BoundReference>,
-        func: &BoxedTransformFunction,
+        func: &BoxedLiteralTransform,
         width: Option<u32>,
     ) -> Result<Option<Predicate>> {
         if !self.can_transform(expr.literal()) {
@@ -736,7 +736,7 @@ impl Transform {
         expr: &SetExpression<BoundReference>,
         op: PredicateOperator,
         name: &str,
-        func: &BoxedTransformFunction,
+        func: &BoxedLiteralTransform,
     ) -> Result<Option<Predicate>> {
         if expr.op() != op || expr.literals().iter().any(|d| !self.can_transform(d)) {
             return Ok(None);
@@ -1021,7 +1021,7 @@ impl Transform {
         &self,
         name: &str,
         expr: &BinaryExpression<BoundReference>,
-        func: &BoxedTransformFunction,
+        func: &BoxedLiteralTransform,
     ) -> Result<Option<Predicate>> {
         let boundary = expr.literal();
 
@@ -1077,7 +1077,7 @@ impl Transform {
         &self,
         name: &str,
         expr: &BinaryExpression<BoundReference>,
-        func: &BoxedTransformFunction,
+        func: &BoxedLiteralTransform,
     ) -> Result<Option<Predicate>> {
         let boundary = expr.literal();
 
