@@ -24,10 +24,6 @@ use crate::compression::CompressionCodec;
 use crate::spec::TableMetadata;
 use crate::{Error, ErrorKind, Result};
 
-/// Default folder name for metadata files under the table location, used when the
-/// `write.metadata.path` table property is not set.
-pub(crate) const METADATA_FOLDER_NAME: &str = "metadata";
-
 /// Helper for parsing a location of the format: `<metadata-dir>/<version>-<uuid>.metadata.json`
 /// or with compression: `<metadata-dir>/<version>-<uuid>.gz.metadata.json`
 ///

@@ -32,7 +32,7 @@ use super::{
 use crate::ViewCreation;
 use crate::catalog::ViewUpdate;
 use crate::error::{Result, invalid_data};
-use crate::io::is_truthy;
+use crate::util::is_truthy;
 
 /// Manipulating view metadata.
 ///

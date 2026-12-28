@@ -19,6 +19,11 @@ use std::num::NonZeroUsize;
 
 /// Utilities for working with data, metadata, database, table ...etc. locations
 pub mod location;
+
+/// Whether a property value reads as true.
+pub fn is_truthy(value: &str) -> bool {
+    ["true", "t", "1", "on"].contains(&value.to_lowercase().as_str())
+}
 /// Utilities for working with snapshots.
 pub mod snapshot;
 
