@@ -19,11 +19,13 @@
 
 mod _const_schema;
 pub(super) mod _serde;
+mod encoder;
 mod manifest_file;
 mod reader;
 mod writer;
 
 use apache_avro::Reader;
+pub use encoder::*;
 pub use manifest_file::*;
 pub use reader::*;
 pub use serde_bytes::ByteBuf;

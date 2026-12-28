@@ -1,0 +1,285 @@
+// Licensed to the Apache Software Foundation (ASF) under one
+// or more contributor license agreements.  See the NOTICE file
+// distributed with this work for additional information
+// regarding copyright ownership.  The ASF licenses this file
+// to you under the Apache License, Version 2.0 (the
+// "License"); you may not use this file except in compliance
+// with the License.  You may obtain a copy of the License at
+//
+//   http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+use std::collections::HashMap;
+
+use apache_avro::Writer;
+
+use super::_const_schema::{
+    MANIFEST_LIST_AVRO_SCHEMA_V1, MANIFEST_LIST_AVRO_SCHEMA_V2, MANIFEST_LIST_AVRO_SCHEMA_V3,
+};
+use super::_serde::{ManifestFileV1, ManifestFileV2, ManifestFileV3};
+use super::{FormatVersion, ManifestContentType, ManifestFile, UNASSIGNED_SEQUENCE_NUMBER};
+use crate::avro::new_writer;
+use crate::error::{Result, invalid_data};
+use crate::spec::MAX_NEXT_ROW_ID;
+use crate::{Error, ErrorKind};
+
+/// A manifest list writer.
+pub struct ManifestListEncoder {
+    format_version: FormatVersion,
+    avro_writer: Writer<'static, Vec<u8>>,
+    sequence_number: i64,
+    snapshot_id: i64,
+    next_row_id: Option<u64>,
+}
+
+impl std::fmt::Debug for ManifestListEncoder {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ManifestListEncoder")
+            .field("format_version", &self.format_version)
+            .field("avro_writer", &self.avro_writer.schema())
+            .finish_non_exhaustive()
+    }
+}
+
+impl ManifestListEncoder {
+    /// Get the next row ID that will be assigned to the next data manifest added.
+    pub fn next_row_id(&self) -> Option<u64> {
+        self.next_row_id
+    }
+
+    /// Construct a v1 [`ManifestListEncoder`] that writes to a provided [`FileWrite`].
+    pub fn v1(snapshot_id: i64, parent_snapshot_id: Option<i64>) -> Self {
+        let mut metadata = HashMap::from_iter([
+            ("snapshot-id".to_string(), snapshot_id.to_string()),
+            ("format-version".to_string(), "1".to_string()),
+        ]);
+        if let Some(parent_snapshot_id) = parent_snapshot_id {
+            metadata.insert(
+                "parent-snapshot-id".to_string(),
+                parent_snapshot_id.to_string(),
+            );
+        }
+        Self::new(FormatVersion::V1, metadata, 0, snapshot_id, None)
+    }
+
+    /// Construct a v2 [`ManifestListEncoder`] that writes to a provided [`FileWrite`].
+    pub fn v2(snapshot_id: i64, parent_snapshot_id: Option<i64>, sequence_number: i64) -> Self {
+        let mut metadata = HashMap::from_iter([
+            ("snapshot-id".to_string(), snapshot_id.to_string()),
+            ("sequence-number".to_string(), sequence_number.to_string()),
+            ("format-version".to_string(), "2".to_string()),
+        ]);
+        metadata.insert(
+            "parent-snapshot-id".to_string(),
+            parent_snapshot_id
+                .map(|v| v.to_string())
+                .unwrap_or("null".to_string()),
+        );
+        Self::new(
+            FormatVersion::V2,
+            metadata,
+            sequence_number,
+            snapshot_id,
+            None,
+        )
+    }
+
+    /// Construct a v3 [`ManifestListEncoder`] that writes to a provided [`FileWrite`].
+    pub fn v3(
+        snapshot_id: i64,
+        parent_snapshot_id: Option<i64>,
+        sequence_number: i64,
+        first_row_id: Option<u64>, // Always None for delete manifests
+    ) -> Self {
+        let mut metadata = HashMap::from_iter([
+            ("snapshot-id".to_string(), snapshot_id.to_string()),
+            ("sequence-number".to_string(), sequence_number.to_string()),
+            ("format-version".to_string(), "3".to_string()),
+        ]);
+        metadata.insert(
+            "parent-snapshot-id".to_string(),
+            parent_snapshot_id
+                .map(|v| v.to_string())
+                .unwrap_or("null".to_string()),
+        );
+        metadata.insert(
+            "first-row-id".to_string(),
+            first_row_id
+                .map(|v| v.to_string())
+                .unwrap_or("null".to_string()),
+        );
+        Self::new(
+            FormatVersion::V3,
+            metadata,
+            sequence_number,
+            snapshot_id,
+            first_row_id,
+        )
+    }
+
+    fn new(
+        format_version: FormatVersion,
+        metadata: HashMap<String, String>,
+        sequence_number: i64,
+        snapshot_id: i64,
+        first_row_id: Option<u64>,
+    ) -> Self {
+        let avro_schema = match format_version {
+            FormatVersion::V1 => &MANIFEST_LIST_AVRO_SCHEMA_V1,
+            FormatVersion::V2 => &MANIFEST_LIST_AVRO_SCHEMA_V2,
+            FormatVersion::V3 => &MANIFEST_LIST_AVRO_SCHEMA_V3,
+        };
+        let mut avro_writer = new_writer(avro_schema, Vec::new()).expect(
+            "Manifest list Avro schemas should resolve because they refer to no named types.",
+        );
+        for (key, value) in metadata {
+            avro_writer
+                .add_user_metadata(key, value)
+                .expect("Avro metadata should be added to the writer before the first record.");
+        }
+        Self {
+            format_version,
+            avro_writer,
+            sequence_number,
+            snapshot_id,
+            next_row_id: first_row_id,
+        }
+    }
+
+    /// Append manifests to be written.
+    ///
+    /// If V3 Manifests are added and the `first_row_id` of any data manifest is unassigned,
+    /// it will be assigned based on the `next_row_id` of the writer, and the `next_row_id` of the writer will be updated accordingly.
+    /// If `first_row_id` is already assigned, it will be validated against the `next_row_id` of the writer.
+    pub fn add_manifests(&mut self, manifests: impl Iterator<Item = ManifestFile>) -> Result<()> {
+        match self.format_version {
+            FormatVersion::V1 => {
+                for manifest in manifests {
+                    let manifests: ManifestFileV1 = manifest.try_into()?;
+                    self.avro_writer.append_ser(manifests)?;
+                }
+            }
+            FormatVersion::V2 | FormatVersion::V3 => {
+                for mut manifest in manifests {
+                    self.assign_sequence_numbers(&mut manifest)?;
+
+                    if self.format_version == FormatVersion::V2 {
+                        let manifest_entry: ManifestFileV2 = manifest.try_into()?;
+                        self.avro_writer.append_ser(manifest_entry)?;
+                    } else if self.format_version == FormatVersion::V3 {
+                        self.assign_first_row_id(&mut manifest)?;
+                        let manifest_entry: ManifestFileV3 = manifest.try_into()?;
+                        self.avro_writer.append_ser(manifest_entry)?;
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Encode the manifest list as Avro bytes.
+    pub fn finish(self) -> Result<Vec<u8>> {
+        Ok(self.avro_writer.into_inner()?)
+    }
+
+    /// Assign sequence numbers to manifest if they are unassigned
+    fn assign_sequence_numbers(&self, manifest: &mut ManifestFile) -> Result<()> {
+        if manifest.sequence_number == UNASSIGNED_SEQUENCE_NUMBER {
+            if manifest.added_snapshot_id != self.snapshot_id {
+                return Err(invalid_data!(
+                    "Found unassigned sequence number for a manifest from snapshot {}.",
+                    manifest.added_snapshot_id
+                ));
+            }
+            manifest.sequence_number = self.sequence_number;
+        }
+
+        if manifest.min_sequence_number == UNASSIGNED_SEQUENCE_NUMBER {
+            if manifest.added_snapshot_id != self.snapshot_id {
+                return Err(invalid_data!(
+                    "Found unassigned sequence number for a manifest from snapshot {}.",
+                    manifest.added_snapshot_id
+                ));
+            }
+            manifest.min_sequence_number = self.sequence_number;
+        }
+
+        Ok(())
+    }
+
+    /// Returns number of newly assigned first-row-ids, if any.
+    fn assign_first_row_id(&mut self, manifest: &mut ManifestFile) -> Result<()> {
+        match manifest.content {
+            ManifestContentType::Data => {
+                match (self.next_row_id, manifest.first_row_id) {
+                    (Some(_), Some(_)) => {
+                        // Case: Manifest with already assigned first row ID.
+                        // No need to increase next_row_id, as this manifest is already assigned.
+                    }
+                    (None, Some(manifest_first_row_id)) => {
+                        // Case: Assigned first row ID for data manifest, but the writer does not have a next-row-id assigned.
+                        return Err(Error::new(
+                            ErrorKind::Unexpected,
+                            format!(
+                                "Found invalid first-row-id assignment for Manifest {}. Writer does not have a next-row-id assigned, but the manifest has first-row-id assigned to {}.",
+                                manifest.manifest_path, manifest_first_row_id,
+                            ),
+                        ));
+                    }
+                    (Some(writer_next_row_id), None) => {
+                        // Case: Unassigned first row ID for data manifest. This is either a new
+                        // manifest, or a manifest from a pre-v3 snapshot. We need to assign one.
+                        let (existing_rows_count, added_rows_count) =
+                            require_row_counts_in_manifest(manifest)?;
+                        manifest.first_row_id = Some(writer_next_row_id);
+
+                        self.next_row_id = writer_next_row_id
+                        .checked_add(existing_rows_count)
+                        .and_then(|sum| sum.checked_add(added_rows_count))
+                        .filter(|next_row_id| *next_row_id <= MAX_NEXT_ROW_ID)
+                        .ok_or_else(|| {
+                            invalid_data!(
+                                "Row ID overflow when computing the next row ID: it would exceed the maximum of the spec's long type"
+                            )
+                            .with_context("manifest", &manifest.manifest_path)
+                            .with_context("next_row_id", writer_next_row_id.to_string())
+                            .with_context("existing_rows_count", existing_rows_count.to_string())
+                            .with_context("added_rows_count", added_rows_count.to_string())
+                        }).map(Some)?;
+                    }
+                    (None, None) => {
+                        // Case: Table without row lineage. No action needed.
+                    }
+                }
+            }
+            ManifestContentType::Deletes => {
+                // Deletes never have a first-row-id assigned.
+                manifest.first_row_id = None;
+            }
+        };
+
+        Ok(())
+    }
+}
+
+fn require_row_counts_in_manifest(manifest: &ManifestFile) -> Result<(u64, u64)> {
+    let existing_rows_count = manifest.existing_rows_count.ok_or_else(|| {
+        invalid_data!(
+                "Cannot include a Manifest without existing-rows-count to a table with row lineage enabled. Manifest path: {}",
+                manifest.manifest_path,
+            )
+    })?;
+    let added_rows_count = manifest.added_rows_count.ok_or_else(|| {
+        invalid_data!(
+                "Cannot include a Manifest without added-rows-count to a table with row lineage enabled. Manifest path: {}",
+                manifest.manifest_path,
+            )
+    })?;
+    Ok((existing_rows_count, added_rows_count))
+}
