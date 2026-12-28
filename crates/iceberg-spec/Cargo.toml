@@ -31,6 +31,11 @@ repository = { workspace = true }
 
 [features]
 default = []
+# `From` conversions into `Error` for the error types of these crates.
+arrow = ["dep:arrow-schema"]
+futures = ["dep:futures"]
+parquet = ["dep:parquet"]
+reqwest = ["dep:reqwest"]
 # Helpers for the tests of crates that build on this one.
 test-utils = []
 
@@ -38,7 +43,7 @@ test-utils = []
 anyhow = { workspace = true }
 apache-avro = { workspace = true }
 array-init = { workspace = true }
-arrow-schema = { workspace = true }
+arrow-schema = { workspace = true, optional = true }
 base64 = { workspace = true }
 bimap = { workspace = true }
 chrono = { workspace = true }
@@ -47,14 +52,14 @@ fastnum = { workspace = true }
 flate2 = { workspace = true }
 fnv = { workspace = true }
 form_urlencoded = { workspace = true }
-futures = { workspace = true }
+futures = { workspace = true, optional = true }
 iceberg-property-macro = { workspace = true }
 itertools = { workspace = true }
 murmur3 = { workspace = true }
 once_cell = { workspace = true }
 ordered-float = { workspace = true }
-parquet = { workspace = true }
-reqwest = { workspace = true }
+parquet = { workspace = true, optional = true }
+reqwest = { workspace = true, optional = true }
 serde = { workspace = true }
 serde_bytes = { workspace = true }
 serde_derive = { workspace = true }

@@ -408,6 +408,7 @@ define_from_err!(
     "Failed to parse url"
 );
 
+#[cfg(feature = "reqwest")]
 define_from_err!(
     reqwest::Error,
     ErrorKind::Unexpected,
@@ -420,18 +421,21 @@ define_from_err!(
     "Failed to parse json string"
 );
 
+#[cfg(feature = "parquet")]
 define_from_err!(
     parquet::errors::ParquetError,
     ErrorKind::Unexpected,
     "Failed to read a Parquet file"
 );
 
+#[cfg(feature = "futures")]
 define_from_err!(
     futures::channel::mpsc::SendError,
     ErrorKind::Unexpected,
     "Failed to send a message to a channel"
 );
 
+#[cfg(feature = "arrow")]
 define_from_err!(
     arrow_schema::ArrowError,
     ErrorKind::Unexpected,

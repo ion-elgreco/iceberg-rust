@@ -56,7 +56,12 @@ fastnum = { workspace = true }
 fnv = { workspace = true }
 futures = { workspace = true }
 iceberg-property-macro = { workspace = true }
-iceberg-spec = { workspace = true }
+iceberg-spec = { workspace = true, features = [
+  "arrow",
+  "futures",
+  "parquet",
+  "reqwest",
+] }
 itertools = { workspace = true }
 moka = { workspace = true, features = ["future"] }
 murmur3 = { workspace = true }
