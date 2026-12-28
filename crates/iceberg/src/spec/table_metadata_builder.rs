@@ -1594,16 +1594,11 @@ mod tests {
     use std::thread::sleep;
 
     use super::*;
-    use crate::TableIdent;
-    use crate::io::FileIO;
     use crate::spec::{
         BlobMetadata, NestedField, NullOrder, Operation, PartitionSpec, PrimitiveType, Schema,
         SnapshotRetention, SortDirection, SortField, StructType, Summary, TableProperties,
         Transform, Type, UnboundPartitionField,
     };
-    use crate::table::Table;
-    use crate::test_utils::scan::TableTestFixture;
-    use crate::test_utils::test_runtime;
 
     const TEST_LOCATION: &str = "s3://bucket/test/location";
     const LAST_ASSIGNED_COLUMN_ID: i32 = 3;
@@ -2898,8 +2893,14 @@ mod tests {
 
     #[test]
     fn test_remove_snapshots_records_existing_ids_once() {
-        let fixture = TableTestFixture::new_with_deep_history();
-        let metadata = fixture.table.metadata().clone();
+        let metadata: TableMetadata = serde_json::from_reader(BufReader::new(
+            File::open(format!(
+                "{}/testdata/example_table_metadata_v2_deep_history.json",
+                env!("CARGO_MANIFEST_DIR")
+            ))
+            .unwrap(),
+        ))
+        .unwrap();
         let first_id = metadata.snapshot_log[0].snapshot_id;
         let third_id = metadata.snapshot_log[2].snapshot_id;
         let mut expected_metadata = metadata.clone();
@@ -3417,18 +3418,11 @@ mod tests {
         let reader = BufReader::new(file);
         let resp = serde_json::from_reader::<_, TableMetadata>(reader).unwrap();
 
-        let table = Table::builder()
-            .metadata(resp)
-            .metadata_location("s3://bucket/test/location/metadata/v1.json")
-            .identifier(TableIdent::from_strs(["ns1", "test1"]).unwrap())
-            .file_io(FileIO::new_with_memory())
-            .runtime(test_runtime())
-            .build()
-            .unwrap();
+        let metadata = resp;
 
         assert_eq!(
-            table.metadata().refs.get(MAIN_BRANCH).unwrap().snapshot_id,
-            table.metadata().current_snapshot_id().unwrap()
+            metadata.refs.get(MAIN_BRANCH).unwrap().snapshot_id,
+            metadata.current_snapshot_id().unwrap()
         );
     }
 
@@ -3449,24 +3443,17 @@ mod tests {
         let reader = BufReader::new(file);
         let resp = serde_json::from_reader::<_, TableMetadata>(reader).unwrap();
 
-        let table = Table::builder()
-            .metadata(resp)
-            .metadata_location("s3://bucket/test/location/metadata/v1.json")
-            .identifier(TableIdent::from_strs(["ns1", "test1"]).unwrap())
-            .file_io(FileIO::new_with_memory())
-            .runtime(test_runtime())
-            .build()
-            .unwrap();
+        let metadata = resp;
 
-        assert_eq!(2, table.metadata().schemas.len());
+        assert_eq!(2, metadata.schemas.len());
 
         {
             // can not remove active schema
-            let meta_data_builder = table.metadata().clone().into_builder(None);
+            let meta_data_builder = metadata.clone().into_builder(None);
             meta_data_builder.remove_schemas(&[1]).unwrap_err();
         }
 
-        let mut meta_data_builder = table.metadata().clone().into_builder(None);
+        let mut meta_data_builder = metadata.clone().into_builder(None);
         meta_data_builder = meta_data_builder.remove_schemas(&[0]).unwrap();
         let build_result = meta_data_builder.build().unwrap();
         assert_eq!(1, build_result.metadata.schemas.len());
