@@ -1614,11 +1614,7 @@ mod tests {
 
         // Write one row.
         let arrow_schema: Arc<arrow_schema::Schema> = Arc::new(
-            table
-                .metadata()
-                .current_schema()
-                .as_ref()
-                .try_into()
+            iceberg::arrow::schema_to_arrow_schema(table.metadata().current_schema().as_ref())
                 .unwrap(),
         );
         let batch = arrow_array::RecordBatch::try_new(arrow_schema, vec![Arc::new(

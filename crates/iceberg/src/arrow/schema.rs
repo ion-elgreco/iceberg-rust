@@ -186,15 +186,13 @@ fn to_arrow_wkb_edges(algorithm: EdgeInterpolationAlgorithm) -> WkbEdges {
     }
 }
 
-impl From<WkbEdges> for EdgeInterpolationAlgorithm {
-    fn from(edges: WkbEdges) -> Self {
-        match edges {
-            WkbEdges::Spherical => Self::Spherical,
-            WkbEdges::Vincenty => Self::Vincenty,
-            WkbEdges::Thomas => Self::Thomas,
-            WkbEdges::Andoyer => Self::Andoyer,
-            WkbEdges::Karney => Self::Karney,
-        }
+fn from_arrow_wkb_edges(edges: WkbEdges) -> EdgeInterpolationAlgorithm {
+    match edges {
+        WkbEdges::Spherical => EdgeInterpolationAlgorithm::Spherical,
+        WkbEdges::Vincenty => EdgeInterpolationAlgorithm::Vincenty,
+        WkbEdges::Thomas => EdgeInterpolationAlgorithm::Thomas,
+        WkbEdges::Andoyer => EdgeInterpolationAlgorithm::Andoyer,
+        WkbEdges::Karney => EdgeInterpolationAlgorithm::Karney,
     }
 }
 
@@ -600,11 +598,9 @@ impl ArrowSchemaConverter {
             WkbTypeHint::Geography => Ok(Type::Primitive(PrimitiveType::Geography(
                 GeographyType::new(
                     Some(crs),
-                    wkb_type
-                        .metadata()
-                        .algorithm
-                        .unwrap_or(WkbEdges::Spherical)
-                        .into(),
+                    from_arrow_wkb_edges(
+                        wkb_type.metadata().algorithm.unwrap_or(WkbEdges::Spherical),
+                    ),
                 )?,
             ))),
         }
@@ -1391,22 +1387,6 @@ pub(crate) fn get_parquet_stat_max_as_datum(
             return Ok(None);
         }
     })
-}
-
-impl TryFrom<&ArrowSchema> for Schema {
-    type Error = Error;
-
-    fn try_from(schema: &ArrowSchema) -> Result<Self> {
-        arrow_schema_to_schema(schema)
-    }
-}
-
-impl TryFrom<&Schema> for ArrowSchema {
-    type Error = Error;
-
-    fn try_from(schema: &Schema) -> Result<Self> {
-        schema_to_arrow_schema(schema)
-    }
 }
 
 /// Converts a Datum (Iceberg type + primitive literal) to its corresponding Arrow DataType

@@ -38,7 +38,7 @@ use parquet_geospatial::interval::{Interval, IntervalTrait, WraparoundInterval};
 use super::{FileWriter, FileWriterBuilder};
 use crate::arrow::{
     ArrowFileReader, DEFAULT_MAP_FIELD_NAME, FieldMatchMode, NanValueCountVisitor,
-    get_parquet_stat_max_as_datum, get_parquet_stat_min_as_datum,
+    get_parquet_stat_max_as_datum, get_parquet_stat_min_as_datum, schema_to_arrow_schema,
 };
 use crate::compression::CompressionCodec;
 use crate::encryption::{EncryptionManager, StandardKeyMetadata};
@@ -808,7 +808,8 @@ impl FileWriter for ParquetWriter {
         let writer = if let Some(writer) = &mut self.inner_writer {
             writer
         } else {
-            let arrow_schema: ArrowSchemaRef = Arc::new(self.schema.as_ref().try_into()?);
+            let arrow_schema: ArrowSchemaRef =
+                Arc::new(schema_to_arrow_schema(self.schema.as_ref())?);
             let inner_writer = self.output_file.writer().await?;
             let async_writer = AsyncFileWriter::new(inner_writer);
             let writer = AsyncArrowWriter::try_new(
@@ -957,7 +958,7 @@ mod tests {
 
     use super::*;
     use crate::Runtime;
-    use crate::arrow::{ArrowReaderBuilder, schema_to_arrow_schema};
+    use crate::arrow::{ArrowReaderBuilder, arrow_schema_to_schema, schema_to_arrow_schema};
     use crate::io::FileIO;
     use crate::scan::{FileScanTask, FileScanTaskStream};
     use crate::spec::decimal_utils::{decimal_mantissa, decimal_new, decimal_scale};
@@ -1172,7 +1173,7 @@ mod tests {
             WriterProperties::builder()
                 .set_max_row_group_row_count(Some(128))
                 .build(),
-            Arc::new(to_write.schema().as_ref().try_into().unwrap()),
+            Arc::new(arrow_schema_to_schema(to_write.schema().as_ref()).unwrap()),
         )
         .build(output_file)
         .await?;
@@ -1223,7 +1224,8 @@ mod tests {
                 .build()
                 .unwrap(),
         );
-        let arrow_schema: ArrowSchemaRef = Arc::new(schema.as_ref().try_into().unwrap());
+        let arrow_schema: ArrowSchemaRef =
+            Arc::new(schema_to_arrow_schema(schema.as_ref()).unwrap());
         let to_write = RecordBatch::try_new(arrow_schema, vec![
             Arc::new(Int64Array::from_iter_values(0..4)) as ArrayRef,
             Arc::new(Float32Array::from(vec![
@@ -1393,7 +1395,8 @@ mod tests {
                 "1".to_string(),
             )])),
         ]));
-        let iceberg_schema: SchemaRef = Arc::new(arrow_schema.as_ref().try_into().unwrap());
+        let iceberg_schema: SchemaRef =
+            Arc::new(arrow_schema_to_schema(arrow_schema.as_ref()).unwrap());
         let batch = RecordBatch::try_new(arrow_schema, vec![Arc::new(Int32Array::from(vec![
             10, 20, 30,
         ])) as ArrayRef])
@@ -1479,7 +1482,7 @@ mod tests {
 
         // prepare data
         let schema = nested_schema_for_test();
-        let arrow_schema: ArrowSchemaRef = Arc::new((&schema).try_into().unwrap());
+        let arrow_schema: ArrowSchemaRef = Arc::new(schema_to_arrow_schema(&schema).unwrap());
         let col0 = Arc::new(Int64Array::from_iter_values(0..1024)) as ArrayRef;
         let col1 = Arc::new(StructArray::new(
             {
@@ -1703,7 +1706,7 @@ mod tests {
         // prepare data
         // generate iceberg schema for all type
         let schema = schema_for_all_type();
-        let arrow_schema: ArrowSchemaRef = Arc::new((&schema).try_into().unwrap());
+        let arrow_schema: ArrowSchemaRef = Arc::new(schema_to_arrow_schema(&schema).unwrap());
         let col0 = Arc::new(BooleanArray::from(vec![
             Some(true),
             Some(false),
@@ -2203,7 +2206,7 @@ mod tests {
         let output_file = file_io.new_output(&file_path)?;
         let mut pw = ParquetWriterBuilder::new(
             WriterProperties::builder().build(),
-            Arc::new(to_write.schema().as_ref().try_into().unwrap()),
+            Arc::new(arrow_schema_to_schema(to_write.schema().as_ref()).unwrap()),
         )
         .build(output_file)
         .await?;
@@ -2218,7 +2221,7 @@ mod tests {
         let output_file = file_io.new_output(&file_path)?;
         let pw = ParquetWriterBuilder::new(
             WriterProperties::builder().build(),
-            Arc::new(to_write.schema().as_ref().try_into().unwrap()),
+            Arc::new(arrow_schema_to_schema(to_write.schema().as_ref()).unwrap()),
         )
         .build(output_file)
         .await?;
@@ -2272,7 +2275,7 @@ mod tests {
         // write data
         let mut pw = ParquetWriterBuilder::new(
             WriterProperties::builder().build(),
-            Arc::new(to_write.schema().as_ref().try_into().unwrap()),
+            Arc::new(arrow_schema_to_schema(to_write.schema().as_ref()).unwrap()),
         )
         .build(output_file)
         .await?;
@@ -2405,7 +2408,7 @@ mod tests {
             struct_nested_float_field_col,
         ])
         .unwrap();
-        let schema = Arc::new(to_write.schema().as_ref().try_into().unwrap());
+        let schema = Arc::new(arrow_schema_to_schema(to_write.schema().as_ref()).unwrap());
         let mut filtered_visitor = NanValueCountVisitor::new()
             .with_excluded_field_ids(std::collections::HashSet::from([7]));
         filtered_visitor.compute(schema, to_write.clone())?;
@@ -2418,7 +2421,7 @@ mod tests {
         // write data
         let mut pw = ParquetWriterBuilder::new(
             WriterProperties::builder().build(),
-            Arc::new(to_write.schema().as_ref().try_into().unwrap()),
+            Arc::new(arrow_schema_to_schema(to_write.schema().as_ref()).unwrap()),
         )
         .build(output_file)
         .await?;
@@ -2578,10 +2581,7 @@ mod tests {
         let mut pw = ParquetWriterBuilder::new(
             WriterProperties::builder().build(),
             Arc::new(
-                to_write
-                    .schema()
-                    .as_ref()
-                    .try_into()
+                arrow_schema_to_schema(to_write.schema().as_ref())
                     .expect("Could not convert iceberg schema"),
             ),
         )
@@ -2759,10 +2759,7 @@ mod tests {
         let mut pw = ParquetWriterBuilder::new(
             WriterProperties::builder().build(),
             Arc::new(
-                to_write
-                    .schema()
-                    .as_ref()
-                    .try_into()
+                arrow_schema_to_schema(to_write.schema().as_ref())
                     .expect("Could not convert iceberg schema"),
             ),
         )
@@ -3543,7 +3540,8 @@ mod tests {
                 .build()
                 .unwrap(),
         );
-        let arrow_schema: ArrowSchemaRef = Arc::new(schema.as_ref().try_into().unwrap());
+        let arrow_schema: ArrowSchemaRef =
+            Arc::new(schema_to_arrow_schema(schema.as_ref()).unwrap());
         let row = StructArray::try_new(
             arrow_schema
                 .field_with_name("row")

@@ -63,12 +63,7 @@ async fn test_append_data_file_conflict() {
 
     // Create the writer and write the data
     let schema: Arc<arrow_schema::Schema> = Arc::new(
-        table
-            .metadata()
-            .current_schema()
-            .as_ref()
-            .try_into()
-            .unwrap(),
+        iceberg::arrow::schema_to_arrow_schema(table.metadata().current_schema().as_ref()).unwrap(),
     );
     let location_generator = DefaultLocationGenerator::new(table.metadata()).unwrap();
     let file_name_generator = DefaultFileNameGenerator::new(
