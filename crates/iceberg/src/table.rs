@@ -29,7 +29,8 @@ use crate::io::object_cache::ObjectCache;
 use crate::runtime::Runtime;
 use crate::scan::TableScanBuilder;
 use crate::spec::{
-    ManifestListReader, ManifestReader, SchemaRef, SnapshotRef, TableMetadata, TableMetadataRef,
+    ManifestListReader, ManifestReader, SchemaRef, SnapshotRef, TableMetadata, TableMetadataIo,
+    TableMetadataRef,
 };
 use crate::{Labels, Result, TableIdent};
 

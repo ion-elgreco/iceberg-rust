@@ -23,7 +23,7 @@ use std::time::Duration;
 use async_trait::async_trait;
 use iceberg::encryption::kms::{KeyManagementClient, KmsClientFactory};
 use iceberg::io::{FileIO, FileIOBuilder, StorageFactory};
-use iceberg::spec::{TableMetadata, TableMetadataBuilder};
+use iceberg::spec::{TableMetadata, TableMetadataBuilder, TableMetadataIo};
 use iceberg::table::Table;
 use iceberg::{
     Catalog, CatalogBuilder, CommitErrorKind, Error, ErrorKind, MetadataLocation, Namespace,

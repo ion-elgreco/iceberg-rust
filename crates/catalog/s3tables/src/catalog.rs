@@ -29,7 +29,7 @@ use aws_sdk_s3tables::operation::update_table_metadata_location::UpdateTableMeta
 use aws_sdk_s3tables::types::OpenTableFormat;
 use iceberg::encryption::kms::{KeyManagementClient, KmsClientFactory};
 use iceberg::io::{FileIO, FileIOBuilder, StorageFactory};
-use iceberg::spec::{TableMetadata, TableMetadataBuilder};
+use iceberg::spec::{TableMetadata, TableMetadataBuilder, TableMetadataIo};
 use iceberg::table::Table;
 use iceberg::{
     Catalog, CatalogBuilder, CommitErrorKind, Error, ErrorKind, MetadataLocation, Namespace,

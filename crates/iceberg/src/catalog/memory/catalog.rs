@@ -31,7 +31,7 @@ use crate::encryption::kms::{KeyManagementClient, KmsClientFactory};
 use crate::error::invalid_data;
 use crate::io::{FileIO, FileIOBuilder, MemoryStorageFactory, StorageFactory};
 use crate::runtime::Runtime;
-use crate::spec::{TableMetadata, TableMetadataBuilder};
+use crate::spec::{TableMetadata, TableMetadataBuilder, TableMetadataIo};
 use crate::table::Table;
 use crate::{
     Catalog, CatalogBuilder, MetadataLocation, Namespace, NamespaceIdent, Result, TableCommit,

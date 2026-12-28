@@ -37,10 +37,9 @@ use super::{
     SchemaRef, SnapshotRef, SnapshotRetention, SortOrder, SortOrderRef, StatisticsFile, StructType,
     TableProperties, Transform,
 };
-use crate::catalog::{METADATA_FOLDER_NAME, MetadataLocation};
+use crate::catalog::METADATA_FOLDER_NAME;
 use crate::compression::CompressionCodec;
 use crate::error::{Result, invalid_data, timestamp_ms_to_utc};
-use crate::io::FileIO;
 use crate::partitioning::compute_unified_partition_type;
 use crate::spec::EncryptedKey;
 use crate::{Error, ErrorKind};
@@ -470,69 +469,42 @@ impl TableMetadata {
         self.next_row_id
     }
 
-    /// Read table metadata from the given location.
-    pub async fn read_from(
-        file_io: &FileIO,
-        metadata_location: impl AsRef<str>,
-    ) -> Result<TableMetadata> {
-        let metadata_location = metadata_location.as_ref();
-        let input_file = file_io.new_input(metadata_location)?;
-        let metadata_content = input_file.read().await?;
-
+    /// Parse the content of a table metadata file, which may be gzip-compressed.
+    ///
+    /// `location` names the file in errors.
+    pub fn from_file_bytes(bytes: &[u8], location: Option<&str>) -> Result<TableMetadata> {
         // Check if the file is compressed by looking for the gzip "magic number".
-        let metadata = if metadata_content.len() > 2
-            && metadata_content[0] == 0x1F
-            && metadata_content[1] == 0x8B
-        {
+        let metadata = if bytes.len() > 2 && bytes[0] == 0x1F && bytes[1] == 0x8B {
             let decompressed_data = CompressionCodec::gzip_default()
-                .decompress(metadata_content.to_vec())
+                .decompress(bytes.to_vec())
                 .map_err(|e| {
-                    invalid_data!("Trying to read compressed metadata file")
-                        .with_context("file_path", metadata_location)
-                        .with_source(e)
+                    let err = invalid_data!("Trying to read compressed metadata file");
+                    match location {
+                        Some(location) => err.with_context("file_path", location),
+                        None => err,
+                    }
+                    .with_source(e)
                 })?;
             serde_json::from_slice(&decompressed_data)?
         } else {
-            serde_json::from_slice(&metadata_content)?
+            serde_json::from_slice(bytes)?
         };
 
         Ok(metadata)
     }
 
-    /// Write table metadata to the given location.
-    pub async fn write_to(
-        &self,
-        file_io: &FileIO,
-        metadata_location: &MetadataLocation,
-    ) -> Result<()> {
+    /// The content of this table metadata's file, compressed with the codec that the
+    /// table properties name.
+    pub fn to_file_bytes(&self) -> Result<Vec<u8>> {
         let json_data = serde_json::to_vec(self)?;
-
-        // Check if compression codec from properties matches the one in metadata_location
         let codec = self.table_properties().metadata_compression_codec()?;
-
-        if codec != metadata_location.compression_codec() {
-            return Err(invalid_data!(
-                "Compression codec mismatch: metadata_location has {:?}, but table properties specify {:?}",
-                metadata_location.compression_codec(),
-                codec
-            ));
+        match codec {
+            CompressionCodec::Gzip(_) => codec.compress(json_data),
+            CompressionCodec::None => Ok(json_data),
+            _ => Err(invalid_data!(
+                "Unsupported metadata compression codec: {codec:?}"
+            )),
         }
-
-        // Apply compression based on codec
-        let data_to_write = match codec {
-            CompressionCodec::Gzip(_) => codec.compress(json_data)?,
-            CompressionCodec::None => json_data,
-            _ => {
-                return Err(invalid_data!(
-                    "Unsupported metadata compression codec: {codec:?}"
-                ));
-            }
-        };
-
-        file_io
-            .new_output(metadata_location.to_string())?
-            .write(data_to_write.into())
-            .await
     }
 
     /// Normalize this partition spec.
@@ -1611,13 +1583,9 @@ mod tests {
     use anyhow::Result;
     use base64::Engine as _;
     use pretty_assertions::assert_eq;
-    use tempfile::TempDir;
     use uuid::Uuid;
 
     use super::{FormatVersion, MetadataLog, SnapshotLog, TableMetadataBuilder};
-    use crate::catalog::MetadataLocation;
-    use crate::compression::CompressionCodec;
-    use crate::io::FileIO;
     use crate::spec::table_metadata::TableMetadata;
     use crate::spec::{
         BlobMetadata, EncryptedKey, INITIAL_ROW_ID, Literal, NestedField, NullOrder, Operation,
@@ -1642,16 +1610,6 @@ mod tests {
         let metadata: String = fs::read_to_string(path).unwrap();
 
         serde_json::from_str(&metadata).unwrap()
-    }
-
-    /// Loads a test table metadata and relocates it to `location`, so that derived
-    /// metadata paths point at a writable (e.g. temp) directory.
-    fn get_test_table_metadata_at(file_name: &str, location: &str) -> TableMetadata {
-        TableMetadataBuilder::new_from_metadata(get_test_table_metadata(file_name), None)
-            .set_location(location.to_string())
-            .build()
-            .unwrap()
-            .metadata
     }
 
     #[test]
@@ -3907,136 +3865,6 @@ mod tests {
                 })
             )])
         );
-    }
-
-    #[tokio::test]
-    async fn test_table_metadata_read_write() {
-        // Create a temporary directory for our test
-        let temp_dir = TempDir::new().unwrap();
-        let temp_path = temp_dir.path().to_str().unwrap();
-
-        // Create a FileIO instance
-        let file_io = FileIO::new_with_fs();
-
-        // Use an existing test metadata from the test files
-        let original_metadata: TableMetadata =
-            get_test_table_metadata_at("TableMetadataV2Valid.json", temp_path);
-
-        // Define the metadata location
-        let metadata_location =
-            MetadataLocation::try_new_with_metadata(&original_metadata).unwrap();
-        let metadata_location_str = metadata_location.to_string();
-
-        // Write the metadata
-        original_metadata
-            .write_to(&file_io, &metadata_location)
-            .await
-            .unwrap();
-
-        // Verify the file exists
-        assert!(fs::metadata(&metadata_location_str).is_ok());
-
-        // Read the metadata back
-        let read_metadata = TableMetadata::read_from(&file_io, &metadata_location_str)
-            .await
-            .unwrap();
-
-        // Verify the metadata matches
-        assert_eq!(read_metadata, original_metadata);
-    }
-
-    #[tokio::test]
-    async fn test_table_metadata_read_compressed() {
-        let temp_dir = TempDir::new().unwrap();
-        let metadata_location = temp_dir.path().join("v1.gz.metadata.json");
-
-        let original_metadata: TableMetadata = get_test_table_metadata("TableMetadataV2Valid.json");
-        let json = serde_json::to_string(&original_metadata).unwrap();
-
-        let compressed = CompressionCodec::gzip_default()
-            .compress(json.into_bytes())
-            .expect("failed to compress metadata");
-        fs::write(&metadata_location, &compressed).expect("failed to write metadata");
-
-        // Read the metadata back
-        let file_io = FileIO::new_with_fs();
-        let metadata_location = metadata_location.to_str().unwrap();
-        let read_metadata = TableMetadata::read_from(&file_io, metadata_location)
-            .await
-            .unwrap();
-
-        // Verify the metadata matches
-        assert_eq!(read_metadata, original_metadata);
-    }
-
-    #[tokio::test]
-    async fn test_table_metadata_read_nonexistent_file() {
-        // Create a FileIO instance
-        let file_io = FileIO::new_with_fs();
-
-        // Try to read a non-existent file
-        let result = TableMetadata::read_from(&file_io, "/nonexistent/path/metadata.json").await;
-
-        // Verify it returns an error
-        assert!(result.is_err());
-    }
-
-    #[tokio::test]
-    async fn test_table_metadata_write_with_gzip_compression() {
-        let temp_dir = TempDir::new().unwrap();
-        let temp_path = temp_dir.path().to_str().unwrap();
-        let file_io = FileIO::new_with_fs();
-
-        // Get a test metadata and add gzip compression property
-        let original_metadata: TableMetadata =
-            get_test_table_metadata_at("TableMetadataV2Valid.json", temp_path);
-
-        // Modify properties to enable gzip compression (using mixed case to test case-insensitive matching)
-        let mut props = original_metadata.properties.clone();
-        props.insert(
-            TableProperties::PROPERTY_METADATA_COMPRESSION_CODEC.to_string(),
-            "GziP".to_string(),
-        );
-        // Use builder to create new metadata with updated properties
-        let compressed_metadata =
-            TableMetadataBuilder::new_from_metadata(original_metadata.clone(), None)
-                .assign_uuid(original_metadata.table_uuid)
-                .set_properties(props.clone())
-                .unwrap()
-                .build()
-                .unwrap()
-                .metadata;
-
-        // Create MetadataLocation with compression codec from metadata
-        let metadata_location =
-            MetadataLocation::try_new_with_metadata(&compressed_metadata).unwrap();
-        let metadata_location_str = metadata_location.to_string();
-
-        // Verify the location has the .gz extension
-        assert!(metadata_location_str.contains(".gz.metadata.json"));
-
-        // Write the metadata with compression
-        compressed_metadata
-            .write_to(&file_io, &metadata_location)
-            .await
-            .unwrap();
-
-        // Verify the compressed file exists
-        assert!(std::path::Path::new(&metadata_location_str).exists());
-
-        // Read the raw file and check it's gzip compressed
-        let raw_content = fs::read(&metadata_location_str).unwrap();
-        assert!(raw_content.len() > 2);
-        assert_eq!(raw_content[0], 0x1F); // gzip magic number
-        assert_eq!(raw_content[1], 0x8B); // gzip magic number
-
-        // Read the metadata back using the compressed location
-        let read_metadata = TableMetadata::read_from(&file_io, &metadata_location_str)
-            .await
-            .unwrap();
-
-        // Verify the complete round-trip: read metadata should match what we wrote
-        assert_eq!(read_metadata, compressed_metadata);
     }
 
     #[test]
