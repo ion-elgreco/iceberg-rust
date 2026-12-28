@@ -17,12 +17,11 @@
 
 use std::sync::Arc;
 
-use super::ManifestList;
 use crate::encryption::{EncryptedInputFile, EncryptionManager};
 use crate::error::Result;
 use crate::io::FileIO;
 use crate::io::object_cache::ObjectCache;
-use crate::spec::{SnapshotRef, TableMetadataRef};
+use crate::spec::{ManifestList, SnapshotRef, TableMetadataRef};
 use crate::{Error, ErrorKind};
 
 /// A manifest list reader that encapsulates the logic for loading, parsing and caching a

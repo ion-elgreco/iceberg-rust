@@ -16,14 +16,12 @@
 // under the License.
 
 use bytes::Bytes;
+use iceberg_spec::spec::{ManifestEncoder, ManifestEncoderBuilder};
 
 use crate::encryption::EncryptedOutputFile;
 use crate::error::Result;
 use crate::io::{FileMetadata, FileWrite, OutputFile};
-use crate::spec::{
-    DataFile, ManifestEncoder, ManifestEncoderBuilder, ManifestEntry, ManifestFile, PartitionSpec,
-    SchemaRef,
-};
+use crate::spec::{DataFile, ManifestEntry, ManifestFile, PartitionSpec, SchemaRef};
 
 /// Retains the output until close provides the size required by encrypted key metadata.
 pub(crate) enum ManifestOutput {

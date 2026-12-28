@@ -140,7 +140,7 @@ impl<T> UnaryExpression<T> {
     /// # Example
     ///
     /// ```rust
-    /// use iceberg::expr::{PredicateOperator, Reference, UnaryExpression};
+    /// use iceberg_spec::expr::{PredicateOperator, Reference, UnaryExpression};
     ///
     /// UnaryExpression::new(PredicateOperator::IsNull, Reference::new("c"));
     /// ```
@@ -188,8 +188,8 @@ impl<T> BinaryExpression<T> {
     /// # Example
     ///
     /// ```rust
-    /// use iceberg::expr::{BinaryExpression, PredicateOperator, Reference};
-    /// use iceberg::spec::Datum;
+    /// use iceberg_spec::expr::{BinaryExpression, PredicateOperator, Reference};
+    /// use iceberg_spec::spec::Datum;
     ///
     /// BinaryExpression::new(
     ///     PredicateOperator::LessThanOrEq,
@@ -265,8 +265,8 @@ impl<T> SetExpression<T> {
     ///
     /// ```rust
     /// use fnv::FnvHashSet;
-    /// use iceberg::expr::{PredicateOperator, Reference, SetExpression};
-    /// use iceberg::spec::Datum;
+    /// use iceberg_spec::expr::{PredicateOperator, Reference, SetExpression};
+    /// use iceberg_spec::spec::Datum;
     ///
     /// SetExpression::new(
     ///     PredicateOperator::In,
@@ -546,9 +546,9 @@ impl Predicate {
     /// ```rust
     /// use std::ops::Bound::Unbounded;
     ///
-    /// use iceberg::expr::BoundPredicate::Unary;
-    /// use iceberg::expr::Reference;
-    /// use iceberg::spec::Datum;
+    /// use iceberg_spec::expr::BoundPredicate::Unary;
+    /// use iceberg_spec::expr::Reference;
+    /// use iceberg_spec::spec::Datum;
     /// let expr1 = Reference::new("a").less_than(Datum::long(10));
     ///
     /// let expr2 = Reference::new("b").less_than(Datum::long(20));
@@ -574,9 +574,9 @@ impl Predicate {
     /// ```rust
     /// use std::ops::Bound::Unbounded;
     ///
-    /// use iceberg::expr::BoundPredicate::Unary;
-    /// use iceberg::expr::Reference;
-    /// use iceberg::spec::Datum;
+    /// use iceberg_spec::expr::BoundPredicate::Unary;
+    /// use iceberg_spec::expr::Reference;
+    /// use iceberg_spec::spec::Datum;
     /// let expr1 = Reference::new("a").less_than(Datum::long(10));
     ///
     /// let expr2 = Reference::new("b").less_than(Datum::long(20));
@@ -604,9 +604,9 @@ impl Predicate {
     /// ```rust
     /// use std::ops::Bound::Unbounded;
     ///
-    /// use iceberg::expr::BoundPredicate::Unary;
-    /// use iceberg::expr::{LogicalExpression, Predicate, Reference};
-    /// use iceberg::spec::Datum;
+    /// use iceberg_spec::expr::BoundPredicate::Unary;
+    /// use iceberg_spec::expr::{LogicalExpression, Predicate, Reference};
+    /// use iceberg_spec::spec::Datum;
     /// let expr1 = Reference::new("a").less_than(Datum::long(10));
     /// let expr2 = Reference::new("b")
     ///     .less_than(Datum::long(5))
@@ -658,8 +658,8 @@ impl Predicate {
     /// ```rust
     /// use std::ops::Not;
     ///
-    /// use iceberg::expr::{LogicalExpression, Predicate, Reference};
-    /// use iceberg::spec::Datum;
+    /// use iceberg_spec::expr::{LogicalExpression, Predicate, Reference};
+    /// use iceberg_spec::spec::Datum;
     ///
     /// let expression = Reference::new("a").less_than(Datum::long(5)).not();
     /// let result = expression.rewrite_not();
@@ -685,9 +685,9 @@ impl Not for Predicate {
     ///```rust
     /// use std::ops::Bound::Unbounded;
     ///
-    /// use iceberg::expr::BoundPredicate::Unary;
-    /// use iceberg::expr::Reference;
-    /// use iceberg::spec::Datum;
+    /// use iceberg_spec::expr::BoundPredicate::Unary;
+    /// use iceberg_spec::expr::Reference;
+    /// use iceberg_spec::spec::Datum;
     /// let expr1 = Reference::new("a").less_than(Datum::long(10));
     ///
     /// let expr = !expr1;
@@ -773,8 +773,8 @@ impl BoundPredicate {
     /// ```rust
     /// use std::ops::Not;
     ///
-    /// use iceberg::expr::{Bind, BoundPredicate, Reference};
-    /// use iceberg::spec::Datum;
+    /// use iceberg_spec::expr::{Bind, BoundPredicate, Reference};
+    /// use iceberg_spec::spec::Datum;
     ///
     /// // This would need to be bound first, but the concept is:
     /// // let expression = bound_predicate.not();

@@ -22,10 +22,10 @@ use arrow_array::{
     Array, ArrayRef, Date32Array, Int32Array, TimestampMicrosecondArray, TimestampNanosecondArray,
 };
 use arrow_schema::{DataType, TimeUnit};
+use iceberg_spec::transform::{Day, Hour, LiteralTransform, Month, Year};
 
 use super::TransformFunction;
 use crate::spec::Datum;
-use crate::transform::{Day, Hour, LiteralTransform, Month, Year};
 use crate::{Error, ErrorKind, Result};
 
 const UNIX_EPOCH_YEAR: i32 = 1970;

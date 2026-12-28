@@ -15,10 +15,10 @@
 // specific language governing permissions and limitations
 // under the License.
 use arrow_array::ArrayRef;
+use iceberg_spec::transform::{Identity, LiteralTransform};
 
 use super::TransformFunction;
 use crate::Result;
-use crate::transform::{Identity, LiteralTransform};
 
 impl TransformFunction for Identity {
     fn transform(&self, input: ArrayRef) -> Result<ArrayRef> {

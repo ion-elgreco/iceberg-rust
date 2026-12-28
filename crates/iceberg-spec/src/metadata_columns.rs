@@ -349,8 +349,8 @@ pub fn last_updated_sequence_number_field() -> &'static NestedFieldRef {
 /// ```
 /// use std::sync::Arc;
 ///
-/// use iceberg::metadata_columns::partition_field;
-/// use iceberg::spec::{NestedField, PrimitiveType, Type};
+/// use iceberg_spec::metadata_columns::partition_field;
+/// use iceberg_spec::spec::{NestedField, PrimitiveType, Type};
 ///
 /// let fields = vec![
 ///     Arc::new(NestedField::required(

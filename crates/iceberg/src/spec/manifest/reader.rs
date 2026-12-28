@@ -17,13 +17,12 @@
 
 use std::sync::Arc;
 
-use super::Manifest;
 use crate::encryption::{EncryptedInputFile, StandardKeyMetadata};
 use crate::error::{Result, invalid_data};
 use crate::io::FileIO;
 use crate::io::object_cache::ObjectCache;
 use crate::runtime::Runtime;
-use crate::spec::{ManifestContentType, ManifestEntry, ManifestFile};
+use crate::spec::{Manifest, ManifestContentType, ManifestEntry, ManifestFile};
 
 /// Reads a manifest file referenced by a manifest list entry, transparently
 /// decrypting it when the entry records key metadata and caching the result.

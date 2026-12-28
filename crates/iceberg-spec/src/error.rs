@@ -22,7 +22,7 @@ use std::sync::PoisonError;
 
 use chrono::{DateTime, TimeZone as _, Utc};
 
-/// Result that is a wrapper of `Result<T, iceberg::Error>`
+/// Result that is a wrapper of `Result<T, iceberg_spec::Error>`
 pub type Result<T> = std::result::Result<T, Error>;
 
 /// ErrorKind is all kinds of Error of iceberg.
@@ -140,11 +140,11 @@ impl Display for ErrorKind {
 /// Source: networking error
 ///
 /// Backtrace:
-///    0: iceberg::error::Error::new
+///    0: iceberg_spec::error::Error::new
 ///              at ./src/error.rs:197:24
-///    1: iceberg::error::tests::generate_error
+///    1: iceberg_spec::error::tests::generate_error
 ///              at ./src/error.rs:241:9
-///    2: iceberg::error::tests::test_error_debug_with_backtrace::{{closure}}
+///    2: iceberg_spec::error::tests::test_error_debug_with_backtrace::{{closure}}
 ///              at ./src/error.rs:305:41
 ///    ...
 /// ```
@@ -295,14 +295,14 @@ impl Error {
     ///
     /// If you just want to print error with backtrace, use `Debug`, like `format!("{err:?}")`.
     ///
-    /// If you use nightly rust, and want to access `iceberg::Error`'s backtrace in the standard way, you can
+    /// If you use nightly rust, and want to access `iceberg_spec::Error`'s backtrace in the standard way, you can
     /// implement a new type like this:
     ///
     /// ```ignore
     /// // assume you already have `#![feature(error_generic_member_access)]` on the top of your crate
     ///
     /// #[derive(::std::fmt::Debug)]
-    /// pub struct IcebergError(iceberg::Error);
+    /// pub struct IcebergError(iceberg_spec::Error);
     ///
     /// impl std::fmt::Display for IcebergError {
     ///     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -321,10 +321,10 @@ impl Error {
     /// }
     /// ```
     ///
-    /// Additionally, you can add a clippy lint to prevent usage of the original `iceberg::Error` type.
+    /// Additionally, you can add a clippy lint to prevent usage of the original `iceberg_spec::Error` type.
     /// ```toml
     /// disallowed-types = [
-    ///     { path = "iceberg::Error", reason = "Please use `my_crate::IcebergError` instead." },
+    ///     { path = "iceberg_spec::Error", reason = "Please use `my_crate::IcebergError` instead." },
     /// ]
     /// ```
     pub fn backtrace(&self) -> &Backtrace {
@@ -475,7 +475,7 @@ pub(crate) fn timestamp_ms_to_utc(timestamp_ms: i64) -> Result<DateTime<Utc>> {
 ///
 /// Following example check `a > 0`, otherwise returns an error.
 /// ```ignore
-/// use iceberg::check;
+/// use iceberg_spec::check;
 /// ensure_data_valid!(a > 0, "{} is not positive.", a);
 /// ```
 #[macro_export]

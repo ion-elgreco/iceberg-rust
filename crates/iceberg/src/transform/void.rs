@@ -15,10 +15,10 @@
 // specific language governing permissions and limitations
 // under the License.
 use arrow_array::{ArrayRef, new_null_array};
+use iceberg_spec::transform::{LiteralTransform, Void};
 
 use super::TransformFunction;
 use crate::Result;
-use crate::transform::{LiteralTransform, Void};
 
 impl TransformFunction for Void {
     fn transform(&self, input: ArrayRef) -> Result<ArrayRef> {

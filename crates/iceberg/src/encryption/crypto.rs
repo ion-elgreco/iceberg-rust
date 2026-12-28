@@ -27,7 +27,8 @@ use rand::{RngCore, TryRngCore};
 /// from the underlying primitives, same as `Aes128Gcm` and `Aes256Gcm`.
 type Aes192Gcm = AesGcm<aes_gcm::aes::Aes192, U12>;
 
-pub use super::key_size::AesKeySize;
+pub use iceberg_spec::encryption::AesKeySize;
+
 use crate::error::invalid_data;
 use crate::sensitive::SensitiveBytes;
 use crate::{Error, ErrorKind, Result};

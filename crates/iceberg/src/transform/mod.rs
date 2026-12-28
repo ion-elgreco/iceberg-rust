@@ -20,18 +20,16 @@
 use std::fmt::Debug;
 
 use arrow_array::ArrayRef;
+use iceberg_spec::transform::{Bucket, Day, Hour, Identity, Month, Truncate, Void, Year};
 
 use crate::spec::{Datum, Transform};
 use crate::{Error, ErrorKind, Result};
 
 mod bucket;
 mod identity;
-mod literal;
 mod temporal;
 mod truncate;
 mod void;
-
-pub use literal::*;
 
 /// TransformFunction is a trait that defines the interface for all transform functions.
 pub trait TransformFunction: Send + Sync + Debug {

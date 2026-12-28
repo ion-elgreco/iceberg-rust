@@ -21,7 +21,6 @@ mod labels;
 pub mod memory;
 mod metadata_location;
 mod session;
-mod types;
 pub(crate) mod utils;
 
 use std::collections::HashMap;
@@ -32,6 +31,9 @@ use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
+pub use iceberg_spec::catalog::{
+    NamespaceIdent, TableCreation, TableUpdate, ViewCreation, ViewUpdate,
+};
 pub use labels::*;
 pub use memory::MemoryCatalog;
 pub use metadata_location::*;
@@ -40,8 +42,6 @@ use mockall::automock;
 use serde_derive::{Deserialize, Serialize};
 pub use session::*;
 use typed_builder::TypedBuilder;
-pub(crate) use types::METADATA_FOLDER_NAME;
-pub use types::{NamespaceIdent, TableCreation, TableUpdate, ViewCreation, ViewUpdate};
 use uuid::Uuid;
 
 use crate::encryption::kms::KmsClientFactory;

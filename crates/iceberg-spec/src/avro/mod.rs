@@ -21,7 +21,7 @@ mod named_types;
 mod schema;
 pub use deserializer::Resolved;
 pub use named_types::define_named_types_once;
-#[cfg(test)]
+#[cfg(any(test, feature = "test-utils"))]
 pub use named_types::define_named_types_repeatedly;
 pub use schema::*;
 
@@ -37,7 +37,7 @@ pub fn new_writer<W: std::io::Write>(
     )
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-utils"))]
 pub fn assert_deflate_codec(bytes: &[u8]) {
     use apache_avro::Schema;
     use apache_avro::reader::datum::GenericDatumReader;

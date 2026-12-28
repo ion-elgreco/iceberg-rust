@@ -18,10 +18,10 @@ use std::sync::Arc;
 
 use arrow_array::ArrayRef;
 use arrow_schema::{DataType, TimeUnit};
+use iceberg_spec::transform::{Bucket, LiteralTransform};
 
 use super::TransformFunction;
 use crate::spec::Datum;
-use crate::transform::{Bucket, LiteralTransform};
 
 impl TransformFunction for Bucket {
     fn transform(&self, input: ArrayRef) -> crate::Result<ArrayRef> {

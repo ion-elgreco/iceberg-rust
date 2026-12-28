@@ -57,4 +57,4 @@ pub use storage::*;
 
 pub(crate) mod object_cache;
 
-pub(crate) use crate::util::is_truthy;
+pub(crate) use iceberg_spec::util::is_truthy;

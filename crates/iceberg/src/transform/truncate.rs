@@ -18,12 +18,12 @@ use std::sync::Arc;
 
 use arrow_array::ArrayRef;
 use arrow_schema::DataType;
+use iceberg_spec::transform::{LiteralTransform, Truncate};
 
 use super::TransformFunction;
 use crate::Error;
 use crate::error::invalid_data;
 use crate::spec::Datum;
-use crate::transform::{LiteralTransform, Truncate};
 
 impl TransformFunction for Truncate {
     fn transform(&self, input: ArrayRef) -> crate::Result<ArrayRef> {

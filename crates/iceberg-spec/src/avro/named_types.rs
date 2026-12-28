@@ -96,7 +96,7 @@ fn rewrite_schema<T>(
 /// Rewrites the header of an Avro object container file so that each reference
 /// to a named type repeats its definition, as iceberg-rust wrote manifests with
 /// `apache-avro` 0.21.
-#[cfg(test)]
+#[cfg(any(test, feature = "test-utils"))]
 pub fn define_named_types_repeatedly(bs: &[u8]) -> Vec<u8> {
     fn inline_references(schema: &mut JsonValue, defined: &mut HashMap<String, JsonValue>) {
         match schema {

@@ -36,7 +36,6 @@ default = []
 aes-gcm = { workspace = true }
 anyhow = { workspace = true }
 apache-avro = { workspace = true }
-array-init = { workspace = true }
 arrow-arith = { workspace = true }
 arrow-array = { workspace = true }
 arrow-avro = { workspace = true }
@@ -50,17 +49,14 @@ as-any = { workspace = true }
 async-trait = { workspace = true }
 backon = { workspace = true }
 base64 = { workspace = true }
-bimap = { workspace = true }
 bytes = { workspace = true }
 chrono = { workspace = true }
 crc32fast = { workspace = true }
-derive_builder = { workspace = true }
 fastnum = { workspace = true }
-flate2 = { workspace = true }
 fnv = { workspace = true }
-form_urlencoded = { workspace = true }
 futures = { workspace = true }
 iceberg-property-macro = { workspace = true }
+iceberg-spec = { workspace = true }
 itertools = { workspace = true }
 moka = { workspace = true, features = ["future"] }
 murmur3 = { workspace = true }
@@ -75,20 +71,17 @@ parquet = { workspace = true, features = [
 parquet-geospatial = { workspace = true }
 parquet-variant-compute = { workspace = true }
 rand = { workspace = true }
-reqwest = { workspace = true }
 roaring = { workspace = true }
 serde = { workspace = true }
 serde_bytes = { workspace = true }
 serde_derive = { workspace = true }
 serde_json = { workspace = true }
-serde_repr = { workspace = true }
 serde_with = { workspace = true }
 strum = { workspace = true, features = ["derive"] }
 tokio = { workspace = true, optional = false }
 tracing = { workspace = true }
 typed-builder = { workspace = true }
 typetag = { workspace = true }
-url = { workspace = true }
 uuid = { workspace = true }
 zeroize = { workspace = true }
 zstd = { workspace = true }
@@ -96,6 +89,7 @@ zstd = { workspace = true }
 [dev-dependencies]
 criterion = { workspace = true }
 expect-test = { workspace = true }
+iceberg-spec = { workspace = true, features = ["test-utils"] }
 iceberg_test_utils = { path = "../test_utils", features = ["tests"] }
 minijinja = { workspace = true }
 mockall = { workspace = true }
@@ -105,7 +99,6 @@ regex = { workspace = true }
 rstest = { workspace = true }
 serde_arrow = { version = "0.15", features = ["arrow-60"] }
 tempfile = { workspace = true }
-tracing-subscriber = { workspace = true }
 
 [[bench]]
 harness = false

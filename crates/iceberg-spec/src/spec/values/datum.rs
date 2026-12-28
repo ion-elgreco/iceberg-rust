@@ -521,7 +521,7 @@ impl Datum {
     ///
     /// Example:
     /// ```rust
-    /// use iceberg::spec::{Datum, Literal, PrimitiveLiteral};
+    /// use iceberg_spec::spec::{Datum, Literal, PrimitiveLiteral};
     /// let t = Datum::bool(true);
     ///
     /// assert_eq!(format!("{}", t), "true".to_string());
@@ -542,7 +542,7 @@ impl Datum {
     ///
     /// Example:
     /// ```rust
-    /// use iceberg::spec::{Datum, Literal, PrimitiveLiteral};
+    /// use iceberg_spec::spec::{Datum, Literal, PrimitiveLiteral};
     /// let t = Datum::bool_from_str("false").unwrap();
     ///
     /// assert_eq!(&format!("{}", t), "false");
@@ -563,7 +563,7 @@ impl Datum {
     ///
     /// Example:
     /// ```rust
-    /// use iceberg::spec::{Datum, Literal, PrimitiveLiteral};
+    /// use iceberg_spec::spec::{Datum, Literal, PrimitiveLiteral};
     /// let t = Datum::int(23i8);
     ///
     /// assert_eq!(&format!("{}", t), "23");
@@ -580,7 +580,7 @@ impl Datum {
     ///
     /// Example:
     /// ```rust
-    /// use iceberg::spec::{Datum, Literal, PrimitiveLiteral};
+    /// use iceberg_spec::spec::{Datum, Literal, PrimitiveLiteral};
     /// let t = Datum::long(24i8);
     ///
     /// assert_eq!(&format!("{t}"), "24");
@@ -597,7 +597,7 @@ impl Datum {
     ///
     /// Example:
     /// ```rust
-    /// use iceberg::spec::{Datum, Literal, PrimitiveLiteral};
+    /// use iceberg_spec::spec::{Datum, Literal, PrimitiveLiteral};
     /// use ordered_float::OrderedFloat;
     /// let t = Datum::float(32.1f32);
     ///
@@ -618,7 +618,7 @@ impl Datum {
     ///
     /// Example:
     /// ```rust
-    /// use iceberg::spec::{Datum, Literal, PrimitiveLiteral};
+    /// use iceberg_spec::spec::{Datum, Literal, PrimitiveLiteral};
     /// use ordered_float::OrderedFloat;
     /// let t = Datum::double(32.1f64);
     ///
@@ -639,7 +639,7 @@ impl Datum {
     ///
     /// Example:
     /// ```rust
-    /// use iceberg::spec::{Datum, Literal, PrimitiveLiteral};
+    /// use iceberg_spec::spec::{Datum, Literal, PrimitiveLiteral};
     /// // 2 days after 1970-01-01
     /// let t = Datum::date(2);
     ///
@@ -659,7 +659,7 @@ impl Datum {
     ///
     /// Example
     /// ```rust
-    /// use iceberg::spec::{Datum, Literal};
+    /// use iceberg_spec::spec::{Datum, Literal};
     /// let t = Datum::date_from_str("1970-01-05").unwrap();
     ///
     /// assert_eq!(&format!("{t}"), "1970-01-05");
@@ -680,7 +680,7 @@ impl Datum {
     /// Example:
     ///
     ///```rust
-    /// use iceberg::spec::{Datum, Literal};
+    /// use iceberg_spec::spec::{Datum, Literal};
     /// let t = Datum::date_from_ymd(1970, 1, 5).unwrap();
     ///
     /// assert_eq!(&format!("{t}"), "1970-01-05");
@@ -701,7 +701,7 @@ impl Datum {
     /// Example:
     ///
     /// ```rust
-    /// use iceberg::spec::{Datum, Literal};
+    /// use iceberg_spec::spec::{Datum, Literal};
     /// let micro_secs = {
     ///     1 * 3600 * 1_000_000 + // 1 hour
     ///     2 * 60 * 1_000_000 +   // 2 minutes
@@ -751,7 +751,7 @@ impl Datum {
     ///
     /// Example:
     /// ```rust
-    /// use iceberg::spec::{Datum, Literal};
+    /// use iceberg_spec::spec::{Datum, Literal};
     /// let t = Datum::time_from_str("01:02:01.888999777").unwrap();
     ///
     /// assert_eq!(&format!("{t}"), "01:02:01.888999");
@@ -770,7 +770,7 @@ impl Datum {
     ///
     /// Example:
     /// ```rust
-    /// use iceberg::spec::{Datum, Literal};
+    /// use iceberg_spec::spec::{Datum, Literal};
     /// let t = Datum::time_from_hms_micro(22, 15, 33, 111).unwrap();
     ///
     /// assert_eq!(&format!("{t}"), "22:15:33.000111");
@@ -786,7 +786,7 @@ impl Datum {
     /// Example:
     ///
     /// ```rust
-    /// use iceberg::spec::Datum;
+    /// use iceberg_spec::spec::Datum;
     /// let t = Datum::timestamp_micros(1000);
     ///
     /// assert_eq!(&format!("{t}"), "1970-01-01 00:00:00.001");
@@ -803,7 +803,7 @@ impl Datum {
     /// Example:
     ///
     /// ```rust
-    /// use iceberg::spec::Datum;
+    /// use iceberg_spec::spec::Datum;
     /// let t = Datum::timestamp_nanos(1000);
     ///
     /// assert_eq!(&format!("{t}"), "1970-01-01 00:00:00.000001");
@@ -821,7 +821,7 @@ impl Datum {
     ///
     /// ```rust
     /// use chrono::{NaiveDate, NaiveDateTime, TimeZone, Utc};
-    /// use iceberg::spec::Datum;
+    /// use iceberg_spec::spec::Datum;
     /// let t = Datum::timestamp_from_datetime(
     ///     NaiveDate::from_ymd_opt(1992, 3, 1)
     ///         .unwrap()
@@ -843,7 +843,7 @@ impl Datum {
     ///
     /// ```rust
     /// use chrono::{DateTime, FixedOffset, NaiveDate, NaiveDateTime, NaiveTime};
-    /// use iceberg::spec::{Datum, Literal};
+    /// use iceberg_spec::spec::{Datum, Literal};
     /// let t = Datum::timestamp_from_str("1992-03-01T01:02:03.000088").unwrap();
     ///
     /// assert_eq!(&format!("{t}"), "1992-03-01 01:02:03.000088");
@@ -862,7 +862,7 @@ impl Datum {
     /// Example:
     ///
     /// ```rust
-    /// use iceberg::spec::Datum;
+    /// use iceberg_spec::spec::Datum;
     /// let t = Datum::timestamptz_micros(1000);
     ///
     /// assert_eq!(&format!("{t}"), "1970-01-01 00:00:00.001 UTC");
@@ -879,7 +879,7 @@ impl Datum {
     /// Example:
     ///
     /// ```rust
-    /// use iceberg::spec::Datum;
+    /// use iceberg_spec::spec::Datum;
     /// let t = Datum::timestamptz_nanos(1000);
     ///
     /// assert_eq!(&format!("{t}"), "1970-01-01 00:00:00.000001 UTC");
@@ -896,7 +896,7 @@ impl Datum {
     ///
     /// ```rust
     /// use chrono::{TimeZone, Utc};
-    /// use iceberg::spec::Datum;
+    /// use iceberg_spec::spec::Datum;
     /// let t = Datum::timestamptz_from_datetime(Utc.timestamp_opt(1000, 0).unwrap());
     ///
     /// assert_eq!(&format!("{t}"), "1970-01-01 00:16:40 UTC");
@@ -913,7 +913,7 @@ impl Datum {
     ///
     /// ```rust
     /// use chrono::{DateTime, FixedOffset, NaiveDate, NaiveDateTime, NaiveTime};
-    /// use iceberg::spec::{Datum, Literal};
+    /// use iceberg_spec::spec::{Datum, Literal};
     /// let t = Datum::timestamptz_from_str("1992-03-01T01:02:03.000088+08:00").unwrap();
     ///
     /// assert_eq!(&format!("{t}"), "1992-02-29 17:02:03.000088 UTC");
@@ -930,7 +930,7 @@ impl Datum {
     /// Example:
     ///
     /// ```rust
-    /// use iceberg::spec::Datum;
+    /// use iceberg_spec::spec::Datum;
     /// let t = Datum::string("ss");
     ///
     /// assert_eq!(&format!("{t}"), r#""ss""#);
@@ -947,7 +947,7 @@ impl Datum {
     /// Example:
     ///
     /// ```rust
-    /// use iceberg::spec::Datum;
+    /// use iceberg_spec::spec::Datum;
     /// use uuid::uuid;
     /// let t = Datum::uuid(uuid!("a1a2a3a4-b1b2-c1c2-d1d2-d3d4d5d6d7d8"));
     ///
@@ -965,7 +965,7 @@ impl Datum {
     /// Example:
     ///
     /// ```rust
-    /// use iceberg::spec::Datum;
+    /// use iceberg_spec::spec::Datum;
     /// let t = Datum::uuid_from_str("a1a2a3a4-b1b2-c1c2-d1d2-d3d4d5d6d7d8").unwrap();
     ///
     /// assert_eq!(&format!("{t}"), "a1a2a3a4-b1b2-c1c2-d1d2-d3d4d5d6d7d8");
@@ -982,7 +982,7 @@ impl Datum {
     /// Example:
     ///
     /// ```rust
-    /// use iceberg::spec::{Datum, Literal, PrimitiveLiteral};
+    /// use iceberg_spec::spec::{Datum, Literal, PrimitiveLiteral};
     /// let t = Datum::fixed(vec![1u8, 2u8]);
     ///
     /// assert_eq!(&format!("{t}"), "0102");
@@ -1000,7 +1000,7 @@ impl Datum {
     /// Example:
     ///
     /// ```rust
-    /// use iceberg::spec::Datum;
+    /// use iceberg_spec::spec::Datum;
     /// let t = Datum::binary(vec![1u8, 100u8]);
     ///
     /// assert_eq!(&format!("{t}"), "0164");
@@ -1017,7 +1017,7 @@ impl Datum {
     /// Example:
     ///
     /// ```rust
-    /// use iceberg::spec::Datum;
+    /// use iceberg_spec::spec::Datum;
     /// let t = Datum::decimal_from_str("123.45").unwrap();
     ///
     /// assert_eq!(&format!("{t}"), "123.45");
@@ -1033,7 +1033,7 @@ impl Datum {
     /// Example:
     ///
     /// ```rust
-    /// use iceberg::spec::Datum;
+    /// use iceberg_spec::spec::Datum;
     ///
     /// let t = Datum::decimal_from_str("1.23").unwrap();
     ///
@@ -1076,7 +1076,7 @@ impl Datum {
     /// Example:
     ///
     /// ```rust
-    /// use iceberg::spec::Datum;
+    /// use iceberg_spec::spec::Datum;
     ///
     /// let t = Datum::decimal_from_mantissa(-12345, 10, 2).unwrap();
     ///

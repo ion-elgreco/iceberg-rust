@@ -181,7 +181,7 @@ impl Snapshot {
 
     /// Get parent snapshot.
     #[doc(hidden)]
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-utils"))]
     pub fn parent_snapshot(&self, table_metadata: &TableMetadata) -> Option<SnapshotRef> {
         match self.parent_snapshot_id {
             Some(id) => table_metadata.snapshot_by_id(id).cloned(),

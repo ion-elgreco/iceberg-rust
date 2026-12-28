@@ -16,10 +16,11 @@
 // under the License.
 
 use bytes::Bytes;
+use iceberg_spec::spec::ManifestListEncoder;
 
 use crate::error::Result;
 use crate::io::{FileMetadata, FileWrite};
-use crate::spec::{ManifestFile, ManifestListEncoder};
+use crate::spec::ManifestFile;
 
 /// A manifest list writer.
 pub struct ManifestListWriter {

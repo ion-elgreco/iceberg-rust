@@ -62,14 +62,15 @@
 
 #![deny(missing_docs)]
 
-#[macro_use]
-extern crate derive_builder;
 extern crate core;
 // Required so `#[derive(Properties)]` output can name `::iceberg::Error`.
 extern crate self as iceberg;
 
-mod error;
+mod error {
+    pub use iceberg_spec::error::*;
+}
 pub use error::{CommitErrorKind, Error, ErrorKind, Result};
+pub use iceberg_spec::ensure_data_valid;
 
 pub mod sensitive;
 
@@ -80,9 +81,11 @@ pub use catalog::*;
 
 pub mod table;
 
-mod avro;
+mod avro {
+    pub use iceberg_spec::avro::*;
+}
 pub mod cache;
-pub mod compression;
+pub use iceberg_spec::compression;
 pub mod cow_rewrite;
 pub mod io;
 pub mod spec;
@@ -105,8 +108,7 @@ mod test_utils;
 pub mod writer;
 
 pub mod delete_vector;
-pub mod metadata_columns;
-pub mod partitioning;
+pub use iceberg_spec::{metadata_columns, partitioning};
 pub mod puffin;
 /// Utility functions and modules.
 pub mod util;

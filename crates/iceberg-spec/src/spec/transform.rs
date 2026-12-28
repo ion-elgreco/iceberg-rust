@@ -158,7 +158,7 @@ impl Transform {
     /// # Example
     ///
     /// ```
-    /// use iceberg::spec::{Literal, PrimitiveType, Transform, Type};
+    /// use iceberg_spec::spec::{Literal, PrimitiveType, Transform, Type};
     ///
     /// let int = Type::Primitive(PrimitiveType::Int);
     /// let date = Type::Primitive(PrimitiveType::Date);

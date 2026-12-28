@@ -15,98 +15,23 @@
 // specific language governing permissions and limitations
 // under the License.
 
-//! ManifestList for Iceberg.
+//! Reading and writing manifest list files.
 
-mod _const_schema;
-pub(super) mod _serde;
-mod encoder;
-mod manifest_file;
 mod reader;
 mod writer;
 
-use apache_avro::Reader;
-pub use encoder::*;
-pub use manifest_file::*;
 pub use reader::*;
-pub use serde_bytes::ByteBuf;
 pub use writer::*;
-
-#[doc(hidden)]
-pub use self::_const_schema::{
-    MANIFEST_CONTENT_FIELD_ID, MANIFEST_SEQUENCE_NUMBER_FIELD_ID, MIN_SEQUENCE_NUMBER_FIELD_ID,
-    manifest_file_fields,
-};
-use super::FormatVersion;
-use crate::avro::Resolved;
-use crate::error::Result;
-
-/// Placeholder for sequence number. The field with this value must be replaced with the actual sequence number before it write.
-pub const UNASSIGNED_SEQUENCE_NUMBER: i64 = -1;
-
-/// Snapshots are embedded in table metadata, but the list of manifests for a
-/// snapshot are stored in a separate manifest list file.
-///
-/// A new manifest list is written for each attempt to commit a snapshot
-/// because the list of manifests always changes to produce a new snapshot.
-/// When a manifest list is written, the (optimistic) sequence number of the
-/// snapshot is written for all new manifest files tracked by the list.
-///
-/// A manifest list includes summary metadata that can be used to avoid
-/// scanning all of the manifests in a snapshot when planning a table scan.
-/// This includes the number of added, existing, and deleted files, and a
-/// summary of values for each field of the partition spec used to write the
-/// manifest.
-#[derive(Debug, Clone, PartialEq)]
-pub struct ManifestList {
-    /// Entries in a manifest list.
-    #[doc(hidden)]
-    pub entries: Vec<ManifestFile>,
-}
-
-impl ManifestList {
-    /// Parse manifest list from bytes.
-    pub fn parse_with_version(bs: &[u8], version: FormatVersion) -> Result<ManifestList> {
-        let reader = Reader::new(bs)?;
-        let entries = match version {
-            FormatVersion::V1 => reader
-                .into_deser_iter::<Resolved<_serde::ManifestFileV1>>()
-                .map(|entry| entry?.0.try_into())
-                .collect::<Result<Vec<_>>>()?,
-            FormatVersion::V2 => reader
-                .into_deser_iter::<Resolved<_serde::ManifestFileV2>>()
-                .map(|entry| entry?.0.try_into())
-                .collect::<Result<Vec<_>>>()?,
-            FormatVersion::V3 => reader
-                .into_deser_iter::<Resolved<_serde::ManifestFileV3>>()
-                .map(|entry| entry?.0.try_into())
-                .collect::<Result<Vec<_>>>()?,
-        };
-        Ok(ManifestList { entries })
-    }
-
-    /// Get the entries in the manifest list.
-    pub fn entries(&self) -> &[ManifestFile] {
-        &self.entries
-    }
-
-    /// Take ownership of the entries in the manifest list, consuming it
-    pub fn consume_entries(self) -> impl IntoIterator<Item = ManifestFile> {
-        Box::new(self.entries.into_iter())
-    }
-}
 
 #[cfg(test)]
 mod test {
     use std::fs;
 
-    use apache_avro::{Codec, Writer};
     use tempfile::TempDir;
 
-    use super::_const_schema::MANIFEST_LIST_AVRO_SCHEMA_V2;
-    use super::_serde::ManifestFileV2;
     use super::*;
     use crate::io::FileIO;
-    use crate::spec::{Datum, FieldSummary, ManifestContentType, ManifestFile};
+    use crate::spec::*;
 
     #[tokio::test]
     async fn test_parse_manifest_list_v1() {
@@ -306,46 +231,6 @@ mod test {
         assert_eq!(manifest_list, parsed_manifest_list);
     }
 
-    #[test]
-    fn test_parse_snappy_manifest_list_v2() {
-        let manifest_list = ManifestList {
-            entries: vec![ManifestFile {
-                manifest_path: "s3a://icebergdata/demo/s1/t1/metadata/snappy-m0.avro".to_string(),
-                manifest_length: 6926,
-                partition_spec_id: 1,
-                content: ManifestContentType::Data,
-                sequence_number: 1,
-                min_sequence_number: 1,
-                added_snapshot_id: 377075049360453639,
-                added_files_count: Some(1),
-                existing_files_count: Some(0),
-                deleted_files_count: Some(0),
-                added_rows_count: Some(3),
-                existing_rows_count: Some(0),
-                deleted_rows_count: Some(0),
-                partitions: Some(vec![FieldSummary {
-                    contains_null: false,
-                    contains_nan: Some(false),
-                    lower_bound: Some(Datum::long(1).to_bytes().unwrap()),
-                    upper_bound: Some(Datum::long(1).to_bytes().unwrap()),
-                }]),
-                key_metadata: None,
-                first_row_id: None,
-            }],
-        };
-
-        let manifest_entry: ManifestFileV2 = manifest_list.entries[0].clone().try_into().unwrap();
-        let mut writer =
-            Writer::with_codec(&MANIFEST_LIST_AVRO_SCHEMA_V2, Vec::new(), Codec::Snappy).unwrap();
-        writer.append_ser(manifest_entry).unwrap();
-        let bs = writer.into_inner().unwrap();
-
-        let parsed_manifest_list =
-            ManifestList::parse_with_version(&bs, FormatVersion::V2).unwrap();
-
-        assert_eq!(manifest_list, parsed_manifest_list);
-    }
-
     #[tokio::test]
     async fn test_parse_manifest_list_v3() {
         let manifest_list = ManifestList {
@@ -423,5 +308,229 @@ mod test {
             ManifestList::parse_with_version(&bs, FormatVersion::V3).unwrap();
 
         assert_eq!(manifest_list, parsed_manifest_list);
+    }
+}
+
+#[cfg(test)]
+mod manifest_file_tests {
+    use std::sync::Arc;
+
+    use crate::ErrorKind;
+    use crate::encryption::{EncryptedOutputFile, StandardKeyMetadata};
+    use crate::io::FileIO;
+    use crate::spec::{
+        DataContentType, DataFileBuilder, DataFileFormat, ManifestEntry, ManifestFile,
+        ManifestStatus, ManifestWriterBuilder, NestedField, PartitionSpec, PrimitiveType, Schema,
+        SchemaRef, Type,
+    };
+    use crate::test_utils::{test_runtime, uncached_manifest_reader};
+
+    /// A single-field schema used by the manifest-writing test helpers.
+    fn test_schema() -> SchemaRef {
+        Arc::new(
+            Schema::builder()
+                .with_fields(vec![Arc::new(NestedField::optional(
+                    1,
+                    "id",
+                    Type::Primitive(PrimitiveType::Long),
+                ))])
+                .build()
+                .unwrap(),
+        )
+    }
+
+    /// Writes a single-entry v3 data manifest to `io` at `path`, without
+    /// encryption, and returns the resulting [`ManifestFile`].
+    async fn write_manifest(io: &FileIO, path: &str) -> ManifestFile {
+        let schema = test_schema();
+        let partition_spec = PartitionSpec::builder(schema.clone())
+            .with_spec_id(0)
+            .build()
+            .unwrap();
+
+        let output_file = io.new_output(path).unwrap();
+        let mut writer = ManifestWriterBuilder::new(output_file, Some(1), schema, partition_spec)
+            .build_v3_data();
+
+        writer
+            .add_entry(data_entry(ManifestStatus::Added, 100, None))
+            .unwrap();
+
+        writer.write_manifest_file().await.unwrap()
+    }
+
+    /// Writes a single-entry v3 data manifest to `io` at `path`, encrypting it
+    /// with `key_metadata`, and returns the resulting [`ManifestFile`].
+    async fn write_encrypted_manifest(
+        io: &FileIO,
+        path: &str,
+        key_metadata: StandardKeyMetadata,
+    ) -> ManifestFile {
+        let schema = test_schema();
+        let partition_spec = PartitionSpec::builder(schema.clone())
+            .with_spec_id(0)
+            .build()
+            .unwrap();
+
+        let output_file = io.new_output(path).unwrap();
+        let encrypted_output = EncryptedOutputFile::new(output_file, key_metadata);
+
+        let mut writer = ManifestWriterBuilder::new_from_encrypted(
+            encrypted_output,
+            Some(1),
+            schema,
+            partition_spec,
+        )
+        .expect("Expected a valid writer")
+        .build_v3_data();
+
+        writer
+            .add_entry(data_entry(ManifestStatus::Added, 100, None))
+            .unwrap();
+
+        writer.write_manifest_file().await.unwrap()
+    }
+
+    #[tokio::test]
+    async fn test_load_manifest_decrypts_when_key_metadata_present() {
+        let key_metadata = StandardKeyMetadata::try_new(b"0123456789abcdef")
+            .unwrap()
+            .with_aad_prefix(b"test-aad-prefix!");
+        let io = FileIO::new_with_memory();
+        let path = "memory:///test/encrypted_manifest.avro";
+        let manifest_file = write_encrypted_manifest(&io, path, key_metadata.clone()).await;
+        let size = io.new_input(path).unwrap().metadata().await.unwrap().size;
+        assert_eq!(manifest_file.manifest_length, size as i64);
+        assert_eq!(
+            StandardKeyMetadata::decode(manifest_file.key_metadata.as_ref().unwrap()).unwrap(),
+            key_metadata.with_file_length(size)
+        );
+
+        let manifest = uncached_manifest_reader(io, test_runtime())
+            .read(&manifest_file)
+            .await
+            .unwrap();
+        assert_eq!(manifest.entries().len(), 1);
+        assert_eq!(
+            manifest.entries()[0].file_path(),
+            "s3://bucket/table/data/00000.parquet"
+        );
+        assert_eq!(manifest.entries()[0].data_file.record_count, 100);
+    }
+
+    #[tokio::test]
+    async fn test_load_manifest_fails_with_wrong_key() {
+        let key_metadata = StandardKeyMetadata::try_new(b"0123456789abcdef")
+            .unwrap()
+            .with_aad_prefix(b"test-aad-prefix!");
+
+        let io = FileIO::new_with_memory();
+        let path = "memory:///test/wrong_key_manifest.avro";
+        let mut manifest_file = write_encrypted_manifest(&io, path, key_metadata).await;
+
+        // Point the manifest file at key metadata carrying a different DEK (but
+        // the same AAD prefix). The bytes on disk were encrypted with the
+        // original key, so GCM authentication must fail rather than silently
+        // returning garbage.
+        let wrong_key_metadata = StandardKeyMetadata::try_new(b"fedcba9876543210")
+            .unwrap()
+            .with_aad_prefix(b"test-aad-prefix!")
+            .with_file_length(manifest_file.manifest_length as u64);
+        manifest_file.key_metadata = Some(wrong_key_metadata.encode().unwrap().to_vec());
+
+        let err = uncached_manifest_reader(io, test_runtime())
+            .read(&manifest_file)
+            .await
+            .expect_err("read must fail when decrypting with the wrong key");
+        assert_eq!(err.kind(), ErrorKind::Unexpected);
+    }
+
+    #[tokio::test]
+    async fn test_load_manifest_fails_with_wrong_aad() {
+        let key_metadata = StandardKeyMetadata::try_new(b"0123456789abcdef")
+            .unwrap()
+            .with_aad_prefix(b"test-aad-prefix!");
+
+        let io = FileIO::new_with_memory();
+        let path = "memory:///test/wrong_aad_manifest.avro";
+        let mut manifest_file = write_encrypted_manifest(&io, path, key_metadata).await;
+
+        // Point the manifest file at key metadata carrying the correct DEK but a
+        // different AAD prefix. The per-block AAD is `aad_prefix || block_index`,
+        // so GCM authentication must fail even though the key is right.
+        let wrong_aad_metadata = StandardKeyMetadata::try_new(b"0123456789abcdef")
+            .unwrap()
+            .with_aad_prefix(b"wrong-aad-prefix")
+            .with_file_length(manifest_file.manifest_length as u64);
+        manifest_file.key_metadata = Some(wrong_aad_metadata.encode().unwrap().to_vec());
+
+        let err = uncached_manifest_reader(io, test_runtime())
+            .read(&manifest_file)
+            .await
+            .expect_err("read must fail when decrypting with the wrong AAD prefix");
+        assert_eq!(err.kind(), ErrorKind::Unexpected);
+    }
+
+    /// Builds a data-file manifest entry with the given status, record count,
+    /// and pre-existing `first_row_id`.
+    fn data_entry(
+        status: ManifestStatus,
+        record_count: u64,
+        first_row_id: Option<i64>,
+    ) -> ManifestEntry {
+        let data_file = DataFileBuilder::default()
+            .content(DataContentType::Data)
+            .file_path("s3://bucket/table/data/00000.parquet".to_string())
+            .file_format(DataFileFormat::Parquet)
+            .file_size_in_bytes(4096)
+            .record_count(record_count)
+            .first_row_id(first_row_id)
+            .build()
+            .unwrap();
+
+        ManifestEntry::builder()
+            .status(status)
+            .data_file(data_file)
+            .build()
+    }
+
+    #[tokio::test]
+    async fn test_load_manifest_reads_written_entries() {
+        let io = FileIO::new_with_memory();
+        let path = "memory:///test/plaintext_manifest.avro";
+        let manifest_file = write_manifest(&io, path).await;
+        assert_eq!(manifest_file.key_metadata, None);
+
+        let manifest = uncached_manifest_reader(io, test_runtime())
+            .read(&manifest_file)
+            .await
+            .unwrap();
+        assert_eq!(manifest.entries().len(), 1);
+        assert_eq!(
+            manifest.entries()[0].file_path(),
+            "s3://bucket/table/data/00000.parquet"
+        );
+        assert_eq!(manifest.entries()[0].data_file.record_count, 100);
+    }
+
+    /// End-to-end: writing a v3 data manifest, stamping a manifest-level
+    /// `first_row_id`, and loading it must assign inherited `first_row_id`s to
+    /// the entries. This exercises the wiring in [`ManifestReader`] and the
+    /// write/read round-trip that leaves per-file `first_row_id` as `None`.
+    #[tokio::test]
+    async fn test_load_manifest_assigns_first_row_ids() {
+        let io = FileIO::new_with_memory();
+        let path = "memory:///test/first_row_id_manifest.avro";
+        let mut manifest_file = write_manifest(&io, path).await;
+
+        // Stamp a manifest-level first_row_id, as the manifest-list writer would.
+        manifest_file.first_row_id = Some(1000);
+
+        let manifest = uncached_manifest_reader(io, test_runtime())
+            .read(&manifest_file)
+            .await
+            .unwrap();
+        assert_eq!(manifest.entries().len(), 1);
+        assert_eq!(manifest.entries()[0].data_file().first_row_id(), Some(1000));
     }
 }

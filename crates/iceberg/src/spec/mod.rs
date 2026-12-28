@@ -16,53 +16,15 @@
 // under the License.
 
 //! Spec for Iceberg.
+//!
+//! The format itself comes from the `iceberg-spec` crate; this module adds the parts
+//! that read and write its files through a [`FileIO`](crate::io::FileIO).
 
-mod datatypes;
-mod encrypted_key;
-pub mod geospatial;
 mod manifest;
 mod manifest_list;
-mod metrics_mode;
-mod name_mapping;
-mod partition;
-mod schema;
-mod snapshot;
-mod snapshot_summary;
-mod sort;
-mod statistic_file;
-mod table_metadata;
-mod table_metadata_builder;
 mod table_metadata_io;
-mod table_properties;
-mod transform;
-mod values;
-mod view_metadata;
-mod view_metadata_builder;
-mod view_version;
 
-pub use datatypes::*;
-pub use encrypted_key::*;
-pub use geospatial::{GeographyType, GeometryType};
+pub use iceberg_spec::spec::*;
 pub use manifest::*;
 pub use manifest_list::*;
-pub use metrics_mode::MetricsModeConfig;
-#[doc(hidden)]
-pub use metrics_mode::MetricsModes;
-pub use name_mapping::*;
-pub use partition::*;
-pub use schema::*;
-pub use snapshot::*;
-pub use snapshot_summary::*;
-pub use sort::*;
-pub use statistic_file::*;
-pub use table_metadata::*;
-#[doc(hidden)]
-pub use table_metadata_builder::FIRST_FIELD_ID;
 pub use table_metadata_io::TableMetadataIo;
-pub use table_properties::*;
-pub use transform::*;
-#[doc(hidden)]
-pub use values::decimal_utils;
-pub use values::*;
-pub use view_metadata::*;
-pub use view_version::*;
